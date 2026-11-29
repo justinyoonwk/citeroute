@@ -124,9 +124,79 @@ This was found only because the verifier-on grid looked wrong.
 - **The CPU fallback for the NLI model segfaulted** on Windows. The verifier validation sample is therefore built on the GPU after the grid run.
 - **ALCE metrics with a 512-token NLI model:** concat(citations) does not fit, so phi(concat) is approximated as any(phi(c_i)) OR phi(concatenation with each abstract cut to 120 words).
 
+### Verifier: what the measurements changed
+
+- **Partial-support label.** SciFact has none, so verifier metrics on SciFact are binary. The agent loop uses three labels: "partially" sentences are re-searched and then dropped if still not supported.
+- **Re-search + revise vs delete.** Re-searching and revising cost 2x the API spend of plain deletion ($0.00202 vs $0.00113 per query on hybrid/haiku). It bought +0.03 judge and +0.02 citation recall, and lost 0.02 citation precision. If we re-ran this, we would default to delete-only.
+- **The verifier is the main error source.**
+  - gpt-5-mini classified 160 flagged sentences, and 62% were cases where the cited abstract does support the sentence.
+  - Two patterns dominate:
+    1. Meta statements about the abstracts ("none of the abstracts compare ...").
+    2. Sentences whose parts come from different citations. Each (sentence, abstract) pair fails alone, and our 512-token concat approximation truncates the combination.
+  - Consequence: pruning removes correct content, and the judge's completeness score drops by 0.3-0.5. In the MCP demo, one recency question returned "could not verify any statement".
+  - The fix we would try next is claim decomposition before verification (split a sentence into atomic claims, each checked against its own citation) plus a meta-statement filter. Not done here.
+- **A local 7B model verifies better than the cheap API model.** Measured after the grid on SciFact dev: the NLI → Qwen2.5-7B cascade reached F1 0.842, against 0.794 for NLI → flash-lite, at $0 API cost.
+
 ## 5. Router (Phase 4)
 
-(to be completed after the grid run)
+### Grid design
+
+- **20 configs × 108 questions**, every answer judged by gpt-5-mini and checked by the citation checker:
+  - {bm25, hybrid, rerank} × {local, haiku, flash} × verifier {off, on}.
+  - sonnet on rerank, off and on, as the premium tier.
+- **Cost accounting.** Cost per answer = API list price on logged tokens (cache-proof) + GPU seconds × $0.30/h. GPU seconds include:
+  - local LLM time: each call's latency divided by the average number of in-flight local requests;
+  - per-search embed/rerank cost measured on an idle GPU (10 ms / 94 ms);
+  - NLI time per verifier call (17.2 ms).
+
+### What went wrong while running it
+
+1. **The first grid run was too slow.** 8 sequential API calls per query, and about 17 minutes per (retrieval, LLM) pair. Restarted with 12 workers.
+2. **A KeyError on an empty draft killed the whole process.** Fixed, and failures are now isolated per query.
+3. **Hidden adaptive thinking** (section 3) made 20% of the verified haiku answers empty. All affected runs were redone.
+4. **vLLM's GPU reservation counted against Windows commit memory.** The pagefile grew to 32 GB and disk free fell to 1 GB, twice. The grid was reordered: API models first with vLLM stopped, then the local model. Regenerable project files were deleted to keep the run alive (DECISIONS.md lists each).
+
+### Results and interpretation
+
+- **A ceiling effect.** At pass = judge >= 4, haiku passes 99% at $0.00089 per query. Beating "always the best config" is therefore trivial. So the router is compared with the upper hull of random mixtures of any two fixed configs, chosen with hindsight, which is a strict baseline.
+- **The router matches that hull at the high-pass end** (p\*=0.9: 0.900 vs 0.908; p\*=0.99: 0.996 vs 0.991) **and falls below it at lower costs.**
+- **Why.** Held-out AUC for predicting per-config pass from query features is 0.42-0.63. The question text does not say whether Qwen-7B will handle it.
+- **A stricter bar or a citation criterion does not change the conclusion** (bar 5: 0.622 vs hull 0.658; trust: 0.759 vs 0.810).
+- **Escalation routing.** A post-generation signal (the local draft's verifier-measured citation recall) predicts better (AUC 0.69). But at these prices verifying the draft costs about as much as calling haiku, so escalation is dominated by always-haiku.
+- **Takeaway for a product.** At current prices, a cheap API model with hybrid retrieval is the default. Spend extra only on a verifier step whose value is measured on citations, not on the judge's overall score. Route only where a strong model is both much pricier and measurably better.
+
+## 6. Serving and operations (Phase 5)
+
+### Load test
+
+- Two levels: vespa-fbench inside the container (engine) and an open-loop client against the FastAPI service (API).
+- **Open loop matters.** A closed-loop client would hide the queueing that shows up as latency at 80 QPS for hybrid and at 12 QPS for rerank.
+- **Bottlenecks**, decomposed from server-side stage timings:
+  - **BM25:** the engine. About 290 QPS saturation on one content node.
+  - **Hybrid:** query embedding behind a single GPU lock in one Python worker (embed 15 → 451 ms at 80 QPS while Vespa stayed at about 50 ms).
+  - **Rerank:** the cross-encoder, which caps throughput at about 9 QPS.
+- **Next steps:** micro-batching of embed/rerank across requests, and multiple workers.
+
+### Other components
+
+- **The API runs on the host, not in compose.** A CUDA + torch image would have needed about 10 GB of disk we no longer had. `scripts/serve.sh` starts compose services and the API with one command.
+- **Incremental indexing.** /document/v1 PUTs into the live index. Feed-to-searchable was 11.6 ms p50. A second run found nothing new, so the state file works.
+- **Monitoring.** One small issue found: an invalid `method` returns HTTP 500 instead of 4xx. It is logged in the failed-request log, but it should be a validation error.
+- **Interleaving A/B.** We validated the simulated user against qrels where they exist: 70-76% per-query agreement with the nDCG direction, and the same winner as offline nDCG. On the agent questions over arXiv, no significant difference was found at n=108.
+
+## 7. MCP (Phase 6)
+
+- **mcp 2.x renamed FastMCP to MCPServer.** The first import failed; switched to `mcp.server.mcpserver.MCPServer`.
+- **The server is a thin HTTP client of the API**, so Claude Code or Cursor get the same router, verifier and metrics as any other client.
+- **Tested over stdio with the official client** (`scripts/test_mcp.py`).
+
+## 8. What we would do next
+
+1. **Claim-level verification:** atomic claim splitting plus multi-citation support, and a meta-statement filter. This is the main error source found.
+2. **Switch the loop's verifier** to the NLI → local Qwen cascade (F1 0.84 vs 0.79, $0) and the strategy to delete-only.
+3. **Get human labels** for the 60 judge items and the 80 verifier pairs, and replace the interim agreement numbers.
+4. **Routing on retrieval-time signals:** score margins, the number of distinct relevant abstracts, and sub-query count, instead of question text only. Evaluate against the fixed-config hull again.
+5. **Serving:** micro-batched embedding and rerank; Vespa-side embedder; Vespa BM25 linguistics tuned to match the ES analyzer on long queries.
 
 ## 6. Process mistakes
 
