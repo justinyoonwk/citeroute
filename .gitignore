@@ -3,11 +3,12 @@
 .venv/
 __pycache__/
 *.pyc
-cache/
-data/
-logs/*.jsonl
+*.egg-info/
+/cache/
+/data/
+/runs/
+logs/*
 !logs/.gitkeep
-runs/
 *.npy
 *.npz
 *.parquet

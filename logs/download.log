@@ -1,12 +1,0 @@
-Fetching 8 files:   0%|          | 0/8 [00:00<?, ?it/s]Fetching 8 files:  12%|#2        | 1/8 [00:00<00:05,  1.32it/s]Fetching 8 files:  25%|##5       | 2/8 [00:01<00:05,  1.01it/s]Fetching 8 files:  38%|###7      | 3/8 [01:16<02:52, 34.59s/it]Fetching 8 files:  50%|#####     | 4/8 [01:18<01:26, 21.65s/it]Fetching 8 files:  62%|######2   | 5/8 [01:37<01:02, 20.67s/it]Fetching 8 files:  75%|#######5  | 6/8 [01:53<00:38, 19.05s/it]Fetching 8 files:  88%|########7 | 7/8 [01:55<00:13, 13.47s/it]Fetching 8 files: 100%|##########| 8/8 [01:57<00:00,  9.89s/it]Fetching 8 files: 100%|##########| 8/8 [01:57<00:00, 14.67s/it]
-ok princeton-nlp/LitSearch
-Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|##5       | 1/4 [00:00<00:01,  1.61it/s]Fetching 4 files:  75%|#######5  | 3/4 [00:01<00:00,  1.58it/s]Fetching 4 files: 100%|##########| 4/4 [00:03<00:00,  1.11s/it]Fetching 4 files: 100%|##########| 4/4 [00:03<00:00,  1.02it/s]
-ok BeIR/scidocs
-Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|##5       | 1/4 [00:00<00:01,  1.62it/s]Fetching 4 files:  75%|#######5  | 3/4 [00:01<00:00,  1.80it/s]Fetching 4 files: 100%|##########| 4/4 [00:02<00:00,  1.56it/s]Fetching 4 files: 100%|##########| 4/4 [00:02<00:00,  1.60it/s]
-ok BeIR/scifact
-Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|###3      | 1/3 [00:00<00:01,  1.63it/s]Fetching 3 files:  67%|######6   | 2/3 [00:00<00:00,  3.14it/s]Fetching 3 files: 100%|##########| 3/3 [00:01<00:00,  2.42it/s]Fetching 3 files: 100%|##########| 3/3 [00:01<00:00,  2.40it/s]
-ok BeIR/scidocs-qrels
-Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files:  25%|##5       | 1/4 [00:00<00:01,  1.61it/s]Fetching 4 files: 100%|##########| 4/4 [00:00<00:00,  6.29it/s]Fetching 4 files: 100%|##########| 4/4 [00:00<00:00,  5.17it/s]
-ok BeIR/scifact-qrels
-ok scifact release
-Fetching 13 files:   0%|          | 0/13 [00:00<?, ?it/s]Fetching 13 files:   8%|7         | 1/13 [00:00<00:07,  1.53it/s]Fetching 13 files:  23%|##3       | 3/13 [04:47<17:44, 106.46s/it]Fetching 13 files:  31%|###       | 4/13 [06:34<15:58, 106.49s/it]Fetching 13 files:  38%|###8      | 5/13 [06:35<09:33, 71.64s/it] Fetching 13 files:  46%|####6     | 6/13 [06:57<06:31, 55.91s/it]Fetching 13 files:  54%|#####3    | 7/13 [07:04<04:01, 40.30s/it]
