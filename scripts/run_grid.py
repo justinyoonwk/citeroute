@@ -101,6 +101,8 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--strategy", default="research", choices=["research", "delete"],
+                    help="verifier loop strategy for verify=on (delete -> files named __on-delete)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     items = load_evalset(a.split, a.limit)
@@ -120,7 +122,8 @@ def main():
             agent = ResearchAgent(searcher, model, method, tag="p4.agent")
             base_path = OUT / f"{rn}__{ln}__off.jsonl"
             base = load(base_path)
-            ver_path = OUT / f"{rn}__{ln}__on.jsonl"
+            # the delete-strategy ablation goes to a separate dir so it is not a router config
+            ver_path = OUT / f"{rn}__{ln}__on.jsonl" if a.strategy == "research" else ROOT / f"runs/grid_delete/{rn}__{ln}__on-delete.jsonl"
             veri = load(ver_path)
             lock = threading.Lock()
 
@@ -156,9 +159,9 @@ def main():
                     r1 = veri.get(qid)
                     if r1 is None or r1.get("error"):
                         t0 = time.time()
-                        res, info = run_verified(agent, checker, it["question"], "research", base=to_result(r0))
+                        res, info = run_verified(agent, checker, it["question"], a.strategy, base=to_result(r0))
                         res.calls = [dict(c, step=c["step"]) for c in res.calls]
-                        r1 = {**meta, "verify": "on", **res.to_dict(), "verify_info": info,
+                        r1 = {**meta, "verify": "on" if a.strategy == "research" else "on-delete", **res.to_dict(), "verify_info": info,
                               "wall_s": r0.get("wall_s", 0) + time.time() - t0}
                         r1["check"] = info.get("after", {"citation_recall": 0.0, "citation_precision": 0.0, "n_sentences": 0})
                     if not a.no_judge and "judge" not in r1 and not r1.get("error"):

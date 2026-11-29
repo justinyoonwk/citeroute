@@ -88,6 +88,35 @@ Interpretation:
 - **LitSearch gold matching:** many LitSearch gold papers also exist as arXiv records. Agent dedup by title often keeps the arXiv copy. Matching gold by id gave 27.5% recall in passages; matching by id OR normalized title gives 47.5%. Analysis uses the title match.
 - **Blind labeling:** item ids in the human labeling files are hashes, so the config is not visible. Judge scores are stored in a separate file.
 
+### Hidden adaptive thinking in claude-haiku-5-5: the most costly bug
+
+This was found only because the verifier-on grid looked wrong.
+
+**What we saw.** With the verifier loop on, haiku's judge score fell from 4.41 to 3.68, and citation recall barely moved. Recall should be close to 1 after pruning, because only supported sentences are kept. 20 of the 108 verified answers were empty.
+
+**How we found the cause:**
+
+1. Replaying one case (ls0079) step by step showed that the revise call returned an empty string.
+2. The raw Responses API output for that call had `status: incomplete`, `incomplete_details: max_output_tokens`, 1,200 output tokens, and an empty message after a reasoning item.
+3. haiku-5-5 thinks adaptively by default. The usage block reports `reasoning_tokens: 0` even when it has thought.
+4. The same prompt with `reasoning: minimal` produced 291 output tokens for 124 words. With the default it produced 1,215 tokens for 154 words.
+
+**Consequences:**
+
+- In the "off" runs too, 15 of 108 haiku answers had used up the 1,200-token budget, so some were cut off.
+- Hidden thinking roughly tripled the output-token cost.
+- The verifier loop pruned the empty revision and returned an empty answer.
+
+**Fixes:**
+
+1. All generator models now run with `reasoning: minimal`. gemini-2.5-flash already did, for the same reason.
+2. The client detects `incomplete` responses with empty text, logs the call it paid for, and retries once with 2.5x the token budget.
+3. The verifier loop never returns an empty answer. If the revision is empty, it prunes the first draft instead. If nothing can be verified, it says so explicitly.
+
+**Effect on the numbers.** The haiku agent went from judge 4.45 to 4.65 and from $0.00108 to $0.00089 per query. All haiku, sonnet and verify-on runs were redone. The broken runs are kept in `runs/archive_v1_adaptive_thinking/`.
+
+**Lesson.** A token count that does not match the visible text is a signal in itself. Track output words per output token per model, not only `reasoning_tokens`.
+
 ## 4. Verifier (Phase 3)
 
 - **Thresholds are tuned on SciFact train claims and reported on dev**, because test labels are not public. SciFact has no "partial" label, so the main metric is binary, with partial counted as not supported.
