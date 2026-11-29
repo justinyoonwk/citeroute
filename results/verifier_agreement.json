@@ -1,0 +1,26 @@
+{
+ "n_items": 80,
+ "n_human_labeled": 0,
+ "interim_nli_vs_llm": {
+  "kappa_3way": 0.482,
+  "agree_binary": 0.787
+ },
+ "label_dist": {
+  "nli": {
+   "supported": 52,
+   "partially": 5,
+   "unsupported": 23
+  },
+  "llm": {
+   "supported": 45,
+   "partially": 8,
+   "unsupported": 27
+  },
+  "cascade": {
+   "supported": 48,
+   "partially": 2,
+   "unsupported": 30
+  }
+ },
+ "status": "NO HUMAN LABELS YET: only NLI-vs-LLM agreement (interim)"
+}

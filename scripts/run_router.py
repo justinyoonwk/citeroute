@@ -186,6 +186,13 @@ def summarize(per_seed, configs, types, qids):
     for s in per_seed:
         for f in s["failures_p0.8"]:
             fail_types[f["type"]] = fail_types.get(f["type"], 0) + 1
+    if "always_cheapest" in table and "always_best_pass" in table:
+        c0, c1 = table["always_cheapest"], table["always_best_pass"]
+        for k, v in table.items():
+            if k.startswith("router") and c1["cost"] > c0["cost"]:
+                fr = min(1.0, max(0.0, (v["cost"] - c0["cost"]) / (c1["cost"] - c0["cost"])))
+                v["mix_pass_at_same_cost"] = c0["pass"] + fr * (c1["pass"] - c0["pass"])
+                v["mix_quality_at_same_cost"] = c0["quality"] + fr * (c1["quality"] - c0["quality"])
     return {"table": table, "router_failures_by_type_p0.8": fail_types,
             "note": "mean over seeds; CI = mean +- 1.96 SE across seeds (5 splits)"}
 
@@ -212,6 +219,12 @@ def plot(cfg_table, summary, path, bar):
             if nm in summary["table"]:
                 v = summary["table"][nm]
                 a.scatter(v["cost"] * 1000, v[metric], marker="*" if nm == "oracle" else "s", s=60, color=f"C{i + 1}", label=nm)
+        # cost-matched random mixture of the cheapest and the best-pass fixed configs (what a router must beat)
+        if "always_cheapest" in summary["table"] and "always_best_pass" in summary["table"]:
+            c0, c1 = summary["table"]["always_cheapest"], summary["table"]["always_best_pass"]
+            f = np.linspace(0, 1, 50)  # mixing is linear in cost, so draw it densely on the log axis
+            a.plot((c0["cost"] + f * (c1["cost"] - c0["cost"])) * 1000, c0[metric] + f * (c1[metric] - c0[metric]), "--",
+                   color="0.3", lw=1, label="random mix cheapest/best-pass")
         a.set_xscale("symlog", linthresh=0.1)
         a.set_xlabel("cost per query (USD x 1e-3, API + GPU proxy)")
         a.set_ylabel("judge overall (1-5)" if metric == "quality" else f"pass rate (overall >= {bar})")

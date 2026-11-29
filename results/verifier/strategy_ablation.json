@@ -1,0 +1,35 @@
+[
+ {
+  "config": "hybrid__haiku",
+  "strategy": "off",
+  "n": 108,
+  "judge": 4.648,
+  "completeness": 4.565,
+  "cit_precision": 0.729,
+  "cit_recall": 0.626,
+  "sentences": 6.2,
+  "api_usd": 0.00089
+ },
+ {
+  "config": "hybrid__haiku",
+  "strategy": "delete",
+  "n": 108,
+  "judge": 4.5,
+  "completeness": 4.167,
+  "cit_precision": 0.894,
+  "cit_recall": 0.844,
+  "sentences": 4.72,
+  "api_usd": 0.00113
+ },
+ {
+  "config": "hybrid__haiku",
+  "strategy": "research",
+  "n": 108,
+  "judge": 4.528,
+  "completeness": 4.231,
+  "cit_precision": 0.874,
+  "cit_recall": 0.86,
+  "sentences": 5.08,
+  "api_usd": 0.00202
+ }
+]

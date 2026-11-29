@@ -1,0 +1,110 @@
+{
+ "bm25__flash__off": {
+  "pass_rate": 0.87,
+  "auc_router_features": 0.493,
+  "auc_type_only": 0.483,
+  "n_splits": 5
+ },
+ "bm25__flash__on": {
+  "pass_rate": 0.815,
+  "auc_router_features": 0.423,
+  "auc_type_only": 0.509,
+  "n_splits": 5
+ },
+ "bm25__haiku__on": {
+  "pass_rate": 0.898,
+  "auc_router_features": 0.491,
+  "auc_type_only": 0.524,
+  "n_splits": 5
+ },
+ "bm25__local__off": {
+  "pass_rate": 0.481,
+  "auc_router_features": 0.48,
+  "auc_type_only": 0.572,
+  "n_splits": 5
+ },
+ "bm25__local__on": {
+  "pass_rate": 0.491,
+  "auc_router_features": 0.587,
+  "auc_type_only": 0.566,
+  "n_splits": 5
+ },
+ "hybrid__flash__off": {
+  "pass_rate": 0.889,
+  "auc_router_features": 0.632,
+  "auc_type_only": 0.586,
+  "n_splits": 5
+ },
+ "hybrid__flash__on": {
+  "pass_rate": 0.796,
+  "auc_router_features": 0.55,
+  "auc_type_only": 0.468,
+  "n_splits": 5
+ },
+ "hybrid__haiku__on": {
+  "pass_rate": 0.935,
+  "auc_router_features": 0.556,
+  "auc_type_only": 0.523,
+  "n_splits": 5
+ },
+ "hybrid__local__off": {
+  "pass_rate": 0.509,
+  "auc_router_features": 0.591,
+  "auc_type_only": 0.629,
+  "n_splits": 5
+ },
+ "hybrid__local__on": {
+  "pass_rate": 0.537,
+  "auc_router_features": 0.53,
+  "auc_type_only": 0.62,
+  "n_splits": 5
+ },
+ "rerank__flash__off": {
+  "pass_rate": 0.907,
+  "auc_router_features": 0.557,
+  "auc_type_only": 0.6,
+  "n_splits": 5
+ },
+ "rerank__flash__on": {
+  "pass_rate": 0.88,
+  "auc_router_features": 0.46,
+  "auc_type_only": 0.437,
+  "n_splits": 5
+ },
+ "rerank__haiku__off": {
+  "pass_rate": 0.972,
+  "auc_router_features": 0.555,
+  "auc_type_only": 0.657,
+  "n_splits": 5
+ },
+ "rerank__haiku__on": {
+  "pass_rate": 0.907,
+  "auc_router_features": 0.502,
+  "auc_type_only": 0.401,
+  "n_splits": 5
+ },
+ "rerank__local__off": {
+  "pass_rate": 0.509,
+  "auc_router_features": 0.631,
+  "auc_type_only": 0.474,
+  "n_splits": 5
+ },
+ "rerank__local__on": {
+  "pass_rate": 0.481,
+  "auc_router_features": 0.575,
+  "auc_type_only": 0.544,
+  "n_splits": 5
+ },
+ "rerank__sonnet__off": {
+  "pass_rate": 0.926,
+  "auc_router_features": 0.576,
+  "auc_type_only": 0.579,
+  "n_splits": 5
+ },
+ "rerank__sonnet__on": {
+  "pass_rate": 0.926,
+  "auc_router_features": 0.489,
+  "auc_type_only": 0.484,
+  "n_splits": 5
+ }
+}
