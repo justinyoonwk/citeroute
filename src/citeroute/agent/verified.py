@@ -53,6 +53,7 @@ def run_verified(agent: ResearchAgent, checker: CitationChecker, question: str, 
         for s in bad[:3]:
             hits, t = agent.s.search(s["claim"][:300], agent.method, k=3, sources=agent.sources)
             res.search_ms += t["total_ms"]
+            res.n_searches += 1
             for h in hits:
                 if h.id not in pool and _norm_title(h.title) not in seen:
                     seen.add(_norm_title(h.title))

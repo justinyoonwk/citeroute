@@ -101,9 +101,11 @@ def score():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", nargs="?", default="score", choices=["score", "build"])
-    ap.add_argument("files", nargs="*")
-    ap.add_argument("--n", type=int, default=80)
-    a = ap.parse_args()
-    build(a.files, a.n) if a.cmd == "build" else score()
+    if len(sys.argv) > 1 and sys.argv[1] == "build":
+        ap = argparse.ArgumentParser()
+        ap.add_argument("files", nargs="+")
+        ap.add_argument("--n", type=int, default=80)
+        a = ap.parse_args(sys.argv[2:])
+        build(a.files, a.n)
+    else:
+        score()

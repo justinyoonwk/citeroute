@@ -144,22 +144,186 @@
   "judge2_all": {
    "n": 108,
    "errors": 0,
-   "overall": 4.408,
+   "overall": 4.398,
    "overall_ci95": [
-    4.262,
-    4.544
+    4.269,
+    4.528
    ],
-   "pass_rate>=4": 0.913,
-   "groundedness": 4.68,
-   "citation_quality": 4.408,
-   "relevance": 4.718,
-   "completeness": 4.252,
+   "pass_rate>=4": 0.917,
+   "groundedness": 4.648,
+   "citation_quality": 4.407,
+   "relevance": 4.731,
+   "completeness": 4.269,
    "lit_gold_in_passages": 0.475,
    "lit_gold_cited": 0.442,
    "api_cost_per_query": 0.001083,
    "tokens_in_per_query": 4718.0,
    "tokens_out_per_query": 1223.0,
    "latency_s_p50": 13.44,
+   "n_llm_calls_mean": 3
+  }
+ },
+ "hybrid_linear__local_qwen2.5-7b": {
+  "all": {
+   "n": 108,
+   "errors": 0,
+   "overall": 3.25,
+   "overall_ci95": [
+    3.028,
+    3.472
+   ],
+   "pass_rate>=4": 0.509,
+   "groundedness": 3.676,
+   "citation_quality": 2.63,
+   "relevance": 4.343,
+   "completeness": 3.148,
+   "lit_gold_in_passages": 0.417,
+   "lit_gold_cited": 0.267,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2784.0,
+   "tokens_out_per_query": 221.0,
+   "latency_s_p50": 3.42,
+   "n_llm_calls_mean": 3
+  },
+  "comparison": {
+   "n": 12,
+   "errors": 0,
+   "overall": 4.0,
+   "overall_ci95": [
+    3.583,
+    4.417
+   ],
+   "pass_rate>=4": 0.75,
+   "groundedness": 4.167,
+   "citation_quality": 2.917,
+   "relevance": 5.0,
+   "completeness": 4.083,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2923.0,
+   "tokens_out_per_query": 328.0,
+   "latency_s_p50": 4.85,
+   "n_llm_calls_mean": 3
+  },
+  "lookup": {
+   "n": 72,
+   "errors": 0,
+   "overall": 3.153,
+   "overall_ci95": [
+    2.861,
+    3.444
+   ],
+   "pass_rate>=4": 0.472,
+   "groundedness": 3.611,
+   "citation_quality": 2.569,
+   "relevance": 4.264,
+   "completeness": 3.111,
+   "lit_gold_in_passages": 0.417,
+   "lit_gold_cited": 0.267,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2710.0,
+   "tokens_out_per_query": 205.0,
+   "latency_s_p50": 3.33,
+   "n_llm_calls_mean": 3
+  },
+  "multihop": {
+   "n": 12,
+   "errors": 0,
+   "overall": 2.417,
+   "overall_ci95": [
+    1.75,
+    3.083
+   ],
+   "pass_rate>=4": 0.25,
+   "groundedness": 2.917,
+   "citation_quality": 2.333,
+   "relevance": 3.5,
+   "completeness": 2.25,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2873.0,
+   "tokens_out_per_query": 175.0,
+   "latency_s_p50": 2.8,
+   "n_llm_calls_mean": 3
+  },
+  "recent": {
+   "n": 12,
+   "errors": 0,
+   "overall": 3.917,
+   "overall_ci95": [
+    3.583,
+    4.25
+   ],
+   "pass_rate>=4": 0.75,
+   "groundedness": 4.333,
+   "citation_quality": 3.0,
+   "relevance": 5.0,
+   "completeness": 3.333,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 3001.0,
+   "tokens_out_per_query": 260.0,
+   "latency_s_p50": 4.56,
+   "n_llm_calls_mean": 3
+  },
+  "split_dev": {
+   "n": 54,
+   "errors": 0,
+   "overall": 3.426,
+   "overall_ci95": [
+    3.111,
+    3.741
+   ],
+   "pass_rate>=4": 0.593,
+   "groundedness": 3.852,
+   "citation_quality": 2.722,
+   "relevance": 4.5,
+   "completeness": 3.204,
+   "lit_gold_in_passages": 0.467,
+   "lit_gold_cited": 0.333,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2740.0,
+   "tokens_out_per_query": 224.0,
+   "latency_s_p50": 3.45,
+   "n_llm_calls_mean": 3
+  },
+  "split_test": {
+   "n": 54,
+   "errors": 0,
+   "overall": 3.074,
+   "overall_ci95": [
+    2.741,
+    3.407
+   ],
+   "pass_rate>=4": 0.426,
+   "groundedness": 3.5,
+   "citation_quality": 2.537,
+   "relevance": 4.185,
+   "completeness": 3.093,
+   "lit_gold_in_passages": 0.367,
+   "lit_gold_cited": 0.2,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2828.0,
+   "tokens_out_per_query": 218.0,
+   "latency_s_p50": 3.38,
+   "n_llm_calls_mean": 3
+  },
+  "judge2_all": {
+   "n": 108,
+   "errors": 0,
+   "overall": 2.833,
+   "overall_ci95": [
+    2.639,
+    3.046
+   ],
+   "pass_rate>=4": 0.306,
+   "groundedness": 3.306,
+   "citation_quality": 2.87,
+   "relevance": 3.574,
+   "completeness": 2.722,
+   "lit_gold_in_passages": 0.417,
+   "lit_gold_cited": 0.267,
+   "api_cost_per_query": 0.0,
+   "tokens_in_per_query": 2784.0,
+   "tokens_out_per_query": 221.0,
+   "latency_s_p50": 3.42,
    "n_llm_calls_mean": 3
   }
  }

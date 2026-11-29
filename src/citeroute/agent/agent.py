@@ -42,7 +42,8 @@ class AgentResult:
     sub_queries: list
     calls: list = field(default_factory=list)  # [{step, model, in, out, cost, latency, cached}]
     search_ms: float = 0.0
-    gpu_search_ms: float = 0.0  # embed + rerank time (GPU), part of search_ms
+    gpu_search_ms: float = 0.0  # embed + rerank time (GPU), part of search_ms (inflated under contention)
+    n_searches: int = 0
     total_s: float = 0.0
     error: str | None = None
 
@@ -96,6 +97,7 @@ class ResearchAgent:
             hits, t = self.s.search(q, self.method, k=self.k, sources=self.sources)
             res.search_ms += t["total_ms"]
             res.gpu_search_ms += t["embed_ms"] + t["rerank_ms"]
+            res.n_searches += 1
             for rank, h in enumerate(hits):
                 nt = _norm_title(h.title)
                 if h.id in pool or nt in seen_titles:

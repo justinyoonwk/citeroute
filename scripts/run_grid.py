@@ -55,9 +55,15 @@ class LockedNLI:
 NLI_S_PER_CALL = 0.0172  # DeBERTa-v3-large fp16: 17.2 ms/pair on SciFact dev (results/verifier/scifact_dev_*.json, nli.ms_per_pair)
 
 
+# per-search GPU cost measured on an idle GPU (results/retrieval/litsearch_test.json, mean stage times):
+# query embedding mean 10 ms (hybrid_linear 11.3, hybrid_rerank 9.6); cross-encoder top-20 rerank mean 94.2 ms
+EMBED_S, RERANK_S = 0.010, 0.094
+
+
 def gpu_seconds(r):
-    """local LLM GPU time (latency / in-flight requests) + embedding and rerank time."""
-    return sum(c.get("gpu_s", 0.0) for c in r.get("calls", [])) + r.get("gpu_search_ms", 0.0) / 1000
+    """local LLM GPU time (latency / in-flight requests) + per-search embedding / rerank cost."""
+    per = (EMBED_S if r["retrieval"] != "bm25" else 0.0) + (RERANK_S if r["retrieval"] == "rerank" else 0.0)
+    return sum(c.get("gpu_s", 0.0) for c in r.get("calls", [])) + per * r.get("n_searches", len(r.get("sub_queries", [])))
 
 
 def api_cost(calls):
@@ -67,7 +73,7 @@ def api_cost(calls):
 def to_result(d) -> AgentResult:
     r = AgentResult(d["question"], d["answer"], copy.deepcopy(d["passages"]), list(d["cited_ids"]),
                     list(d["sub_queries"]), copy.deepcopy(d["calls"]), d["search_ms"], d.get("gpu_search_ms", 0.0),
-                    d["total_s"], d.get("error"))
+                    d.get("n_searches", len(d["sub_queries"])), d["total_s"], d.get("error"))
     return r
 
 

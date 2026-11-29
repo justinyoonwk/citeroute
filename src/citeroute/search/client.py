@@ -35,6 +35,15 @@ class Hit:
     authors: list | None = None
 
 
+# Lucene's default English stopword set (what ES's `english` analyzer removes), for the stopword ablation
+STOP = set("a an and are as at be but by for if in into is it no not of on or such that the their then there these "
+           "they this to was will with".split())
+
+
+def drop_stopwords(q: str) -> str:
+    return " ".join(w for w in q.split() if w.lower().strip("?,.!") not in STOP)
+
+
 def clean_query(q: str) -> str:
     """userQuery() parses Vespa query syntax; '*' (prefix) and 'x:y' (field) in raw text break or change it."""
     return " ".join(q.replace("*", " ").replace(":", " ").split())
@@ -61,6 +70,11 @@ def vespa_query(method: str, query: str, k: int = 100, sources=None, qvec=None, 
         body["yql"] = f"select * from paper where userQuery(){flt}"
         body["ranking"] = "bm25"
         body["type"] = "any"
+    elif method in ("bm25_sw", "bm25_or_sw"):  # stopwords removed client-side (ES english-analyzer parity)
+        body["query"] = drop_stopwords(body["query"])
+        body["yql"] = f"select * from paper where userQuery(){flt}"
+        body["ranking"] = "bm25"
+        body["type"] = "any" if method == "bm25_or_sw" else "weakAnd"
     elif method == "bm25_wand1k":  # weakAnd with a 10x larger target
         body["yql"] = f"select * from paper where ({{targetHits:1000}}userQuery()){flt}"
         body["ranking"] = "bm25"

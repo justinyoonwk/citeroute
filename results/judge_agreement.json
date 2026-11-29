@@ -1,0 +1,41 @@
+{
+ "overall": {
+  "judge1_vs_judge2": {
+   "n": 60,
+   "spearman": 0.531,
+   "kappa_quadratic": 0.601,
+   "kappa_pass>=4": 0.328,
+   "exact": 0.333,
+   "mean_a": 3.95,
+   "mean_b": 3.717
+  },
+  "judge1_vs_human": {
+   "n": 0
+  },
+  "judge2_vs_human": {
+   "n": 0
+  }
+ },
+ "groundedness": {
+  "judge1_vs_judge2": {
+   "n": 60,
+   "spearman": 0.331,
+   "kappa_quadratic": 0.551,
+   "kappa_pass>=4": 0.521,
+   "exact": 0.483,
+   "mean_a": 4.367,
+   "mean_b": 4.267
+  },
+  "judge1_vs_human": {
+   "n": 0
+  },
+  "judge2_vs_human": {
+   "n": 0
+  }
+ },
+ "n_items": 60,
+ "n_human_labeled": 0,
+ "judge1": "gpt-5-mini",
+ "judge2": "deepseek-v4.1-flash-1017",
+ "status": "NO HUMAN LABELS YET: only judge-judge agreement is meaningful (interim validation)"
+}

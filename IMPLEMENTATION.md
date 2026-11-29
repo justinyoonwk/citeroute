@@ -1,0 +1,105 @@
+# Implementation notes: design decisions, failed attempts, and what changed
+
+This file records how the system was built, what did not work, and why each change was made. Short entries live in `DECISIONS.md`; this file adds the context. All numbers come from files in `results/`.
+
+## 1. Infrastructure
+
+### One Vespa schema for four corpora
+
+Each benchmark's qrels refer to its own corpus. So we index arXiv cs.* (1,040,522 papers), LitSearch (64,183), SciDocs (25,657) and SciFact (5,183) in a single `paper` document type, with a `source` attribute. Every benchmark query adds `source contains "<bench>"`. One deployment serves both the evaluations and the agent, and the qrels stay valid.
+
+A side effect: BM25 IDF statistics come from all 1.14M documents, not from the benchmark corpus alone. Section 2 shows that this matters when comparing engines.
+
+### Embeddings outside Vespa
+
+We embed with bge-small-en-v1.5 on the GPU from Python. 1.04M arXiv abstracts took 506 s (about 2,050 docs/s, sorted by length so batches have similar padding).
+
+We send the vectors to Vespa as bfloat16 hex strings. That is 1,536 characters per document instead of about 3 KB of JSON floats. Feeding the 1.04M arXiv documents took 565 s with `vespa-feed-client` inside the container, with 0 errors.
+
+Query embedding also happens in Python, so latency can be split into embed / Vespa / rerank stages. A Vespa-side embedder would be cleaner for serving, but it would hide that split.
+
+### Windows-specific problems that would have corrupted measurements
+
+| problem | symptom | fix |
+|---|---|---|
+| `localhost` from Python's `requests` | every POST to Vespa took 55 ms; curl took 6 ms | use `127.0.0.1` (12 ms). Without this fix every latency number in the project would be about 45 ms too high. |
+| Vespa query syntax in raw query text | the first final run crashed on a SciDocs query containing `*` (prefix syntax). 251 of the 1,000 SciDocs test queries contain `:`, which Vespa reads as `field:term`. | `clean_query()` strips `*` and `:`. All final numbers were re-run. The crashed run is kept in `logs/final_retrieval_run1_crashed.log`. |
+| control characters in SciDocs abstracts | 3 documents rejected with HTTP 400 | strip code points 0x00-0x1F during preprocessing |
+| Windows commit limit (pagefile) | loading the second cross-encoder in the grid process failed with `os error 1455`. A parallel NLI process hit CUDA OOM with 16 GB reported free. | stop Elasticsearch while the grid runs, and run one GPU process at a time. With WDDM, GPU allocations also need system commit. |
+| empty env var | `CUDA_VISIBLE_DEVICES=""` is dropped on Windows | use `-1` |
+| Docker image pull stall | the vLLM pull sat at 27 of 28 layers with the network idle | kill and re-pull (finished layers are reused) |
+| disk | free space fell from 81 GB to 15 GB (vLLM image, models, Vespa index) | kept watching it. Only files we created would have been deleted. |
+
+## 2. Retrieval (Phase 1)
+
+### Dev-only tuning
+
+We tuned on LitSearch dev (179 queries) and SciFact dev (BEIR train qrels, 400 queries). SciDocs has no dev split, so it was never used for any choice. The choices were:
+
+- **hybrid_linear weight:** wl = 0.3. Mean dev nDCG@10 was 0.6506 for 0.3 and 0.6507 for 0.2, a tie, so we kept the schema default.
+- **Reranker:**
+  - LitSearch dev: bge-reranker-v2-m3 scored 0.560, against 0.513 for bge-reranker-base and 0.487 for ms-marco-MiniLM-L-6. bge-reranker-base also gave no gain on SciFact dev.
+  - Reranking the top 20 was as good as the top 50 on LitSearch dev (0.567 vs 0.564) and better on SciFact dev (0.773 vs 0.759), at about half the cost.
+  - The first stage under the reranker is hybrid_linear, not RRF.
+
+### Test results and what they say
+
+The full table is `results/tables/retrieval.md`.
+
+- **Hybrid linear fusion beats both single retrievers on all three benchmarks.** RRF is consistently below linear fusion: LitSearch 0.502 vs 0.510, SciFact 0.700 vs 0.727, SciDocs 0.196 vs 0.205. RRF throws away score margins, and our BM25 and dense scores are informative after normalization.
+- **The cross-encoder helps the two relevance benchmarks and hurts SciDocs.** LitSearch rises 0.510 → 0.535, SciFact 0.727 → 0.752, and SciDocs falls 0.205 → 0.191. SciDocs labels are citation and co-view links rather than topical relevance, so a relevance reranker optimizes the wrong target. Rerankers are a per-workload decision, not a universal win.
+- **The reranker costs 94 ms per query** on the GPU (mean, top 20, idle machine). That is about 4x the latency of hybrid retrieval.
+
+### Vespa BM25 vs Elasticsearch BM25
+
+This was a negative result we did not expect.
+
+With both engines holding the same 1.14M documents:
+
+| engine | LitSearch test nDCG@10 | LitSearch test R@100 | SciFact test nDCG@10 |
+|---|---:|---:|---:|
+| Elasticsearch | 0.435 | 0.784 | 0.665 |
+| Vespa | 0.407 | 0.644 | 0.644 |
+
+ES with only the 95k benchmark documents gave 0.444 / 0.797 on LitSearch. So the larger corpus changes IDF only slightly.
+
+Dev ablations on Vespa:
+
+| variant | LitSearch dev R@100 | SciFact dev nDCG@10 |
+|---|---:|---:|
+| weakAnd (default) | 0.654 | 0.665 |
+| exact OR (`type=any`) | 0.707 | 0.627 |
+| weakAnd + stopword removal | 0.678 | 0.662 |
+| weakAnd `{targetHits:1000}` | 0.654 | 0.665 (identical, so the annotation had no effect in this query form) |
+| ES english analyzer | 0.736 | 0.663 |
+
+Interpretation:
+
+- LitSearch queries are long natural-language sentences ("Are there any research papers on ..."). weakAnd's pruning loses deep recall on them. Exact OR recovers about half of the recall gap to ES, but it hurts SciFact, where weakAnd's implicit preference for documents that match many terms helps.
+- The rest of the gap is analyzer differences: ES's english analyzer removes stopwords and uses Porter stemming.
+- We kept weakAnd because the test numbers had already been reported. The fix would be a per-query-type choice, or a Vespa linguistics configuration that matches ES. That is listed as future work.
+
+## 3. Agent and judge (Phase 2)
+
+- **The agent loop** is decompose (1-3 sub-queries), search, a sufficiency check that can add up to 2 queries, and an answer over at most 10 abstracts with [n] citations. Every LLM call goes through `llm.call`, which logs tokens and estimated cost.
+- **Token limits:** the first pilot cut answers off at 700 tokens. The answer limit was raised to 1,200 and the sufficiency check to 400.
+- **gemini-2.5-flash thinking:** by default it spent about 760 reasoning tokens even on a two-sentence answer, which made its cost 12x higher. It runs with `reasoning: minimal`, which makes it non-thinking like haiku and Qwen.
+- **Second-judge truncation:** deepseek-v4.1-flash returned no JSON on 5 of 108 answers because its reasoning used up 2,500 tokens. The judge now retries at 6,000 tokens and recovers scores from truncated JSON.
+- **LitSearch gold matching:** many LitSearch gold papers also exist as arXiv records. Agent dedup by title often keeps the arXiv copy. Matching gold by id gave 27.5% recall in passages; matching by id OR normalized title gives 47.5%. Analysis uses the title match.
+- **Blind labeling:** item ids in the human labeling files are hashes, so the config is not visible. Judge scores are stored in a separate file.
+
+## 4. Verifier (Phase 3)
+
+- **Thresholds are tuned on SciFact train claims and reported on dev**, because test labels are not public. SciFact has no "partial" label, so the main metric is binary, with partial counted as not supported.
+- **Cascade band:** NLI decides alone when p(entail) <= 0.02 or >= 0.99. On train, those cases are 69% of pairs at 91% accuracy. The rest go to gemini-2.5-flash-lite.
+- **The CPU fallback for the NLI model segfaulted** on Windows. The verifier validation sample is therefore built on the GPU after the grid run.
+- **ALCE metrics with a 512-token NLI model:** concat(citations) does not fit, so phi(concat) is approximated as any(phi(c_i)) OR phi(concatenation with each abstract cut to 120 words).
+
+## 5. Router (Phase 4)
+
+(to be completed after the grid run)
+
+## 6. Process mistakes
+
+- **Killing processes by command-line pattern** (`*tune_dev2*`) also matched the bash monitor loops whose arguments contained that log name. No experiment was affected, but the pattern was too broad.
+- **The first grid run used 6 workers and an LLM concurrency of 8.** About 8 sequential API calls per query made it about 17 minutes per (retrieval, model) pair. It was restarted with 12 workers and a concurrency of 16. Finished rows and cached LLM calls were reused.
