@@ -11,6 +11,7 @@ Every call returns (hits, timings) where timings splits latency into embed / ves
 """
 from __future__ import annotations
 
+import threading
 import time
 from dataclasses import dataclass
 
@@ -20,6 +21,7 @@ from .embed import embed_queries
 
 VESPA = "http://127.0.0.1:8080/search/"  # not localhost: on Windows that adds ~45 ms per POST
 _session = requests.Session()
+_gpu_lock = threading.Lock()  # embedder / cross-encoder are shared across agent threads
 
 
 @dataclass
@@ -77,9 +79,12 @@ def vespa_query(method: str, query: str, k: int = 100, sources=None, qvec=None, 
 
 
 class Searcher:
-    def __init__(self, reranker_name: str = "BAAI/bge-reranker-base", rerank_n: int = 50):
+    def __init__(self, reranker_name: str = "BAAI/bge-reranker-base", rerank_n: int = 50,
+                 rerank_base: str = "hybrid_rrf", extra: dict | None = None):
         self.reranker_name = reranker_name
         self.rerank_n = rerank_n
+        self.rerank_base = rerank_base  # first-stage profile under the cross-encoder
+        self.extra = extra or {}  # extra Vespa params, e.g. {"input.query(wl)": 0.5}
         self._reranker = None
 
     @property
@@ -97,27 +102,29 @@ class Searcher:
                summary: str = "default"):
         """summary='short' returns ids/titles only (used by retrieval eval); rerank always needs abstracts."""
         t = {"embed_ms": 0.0, "vespa_ms": 0.0, "rerank_ms": 0.0}
-        base = "hybrid_rrf" if method == "hybrid_rerank" else method
+        base = self.rerank_base if method == "hybrid_rerank" else method
         if base not in ("bm25", "bm25_title2") and qvec is None:
             t0 = time.perf_counter()
-            qvec = embed_queries([query])[0]
+            with _gpu_lock:
+                qvec = embed_queries([query])[0]
             t["embed_ms"] = (time.perf_counter() - t0) * 1000
         t0 = time.perf_counter()
         n = max(k, self.rerank_n) if method == "hybrid_rerank" else k
         if method == "hybrid_rerank" and summary == "short":
             # fetch full text only for the head that gets reranked
-            hits = vespa_query(base, query, k=self.rerank_n, sources=sources, qvec=qvec)
+            hits = vespa_query(base, query, k=self.rerank_n, sources=sources, qvec=qvec, extra=self.extra)
             if n > self.rerank_n:
-                tail = vespa_query(base, query, k=n, sources=sources, qvec=qvec, summary="short")
+                tail = vespa_query(base, query, k=n, sources=sources, qvec=qvec, summary="short", extra=self.extra)
                 hits = hits + tail[self.rerank_n:]
         else:
-            hits = vespa_query(base, query, k=n, sources=sources, qvec=qvec, summary=summary)
+            hits = vespa_query(base, query, k=n, sources=sources, qvec=qvec, summary=summary, extra=self.extra)
         t["vespa_ms"] = (time.perf_counter() - t0) * 1000
         if method == "hybrid_rerank" and hits:
             t0 = time.perf_counter()
             head = hits[:self.rerank_n]
-            scores = self.reranker.predict([(query, f"{h.title}. {h.abstract}") for h in head], batch_size=64,
-                                           show_progress_bar=False)
+            with _gpu_lock:
+                scores = self.reranker.predict([(query, f"{h.title}. {h.abstract}") for h in head], batch_size=64,
+                                               show_progress_bar=False)
             for h, s in zip(head, scores):
                 h.score = float(s)
             head.sort(key=lambda h: -h.score)

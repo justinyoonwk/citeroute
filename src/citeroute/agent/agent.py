@@ -29,7 +29,7 @@ ANSWER_SYS = (
     "Rules: (1) Every sentence that states a fact must end with one or more citations like [2] or [1][4] "
     "pointing to the abstracts that support it. (2) Do not use outside knowledge; if the abstracts do not "
     "contain the answer, say so plainly. (3) Do not cite an abstract for something it does not say. "
-    "(4) Be concise: at most 8 sentences. Plain text, no headings, no bullet lists."
+    "(4) Be concise: at most 8 sentences, about 200 words. Plain text, no headings, no bullet lists."
 )
 
 
@@ -72,7 +72,7 @@ def _fmt_passages(passages, max_words=170):
 class ResearchAgent:
     def __init__(self, searcher: Searcher, model: str, method: str = "hybrid_rrf", sources=("arxiv", "litsearch"),
                  k_per_query: int = 6, max_passages: int = 10, max_rounds: int = 2, tag: str = "p2.agent",
-                 max_answer_tokens: int = 700):
+                 max_answer_tokens: int = 1200):
         self.s, self.model, self.method, self.sources = searcher, model, method, list(sources)
         self.k, self.max_passages, self.max_rounds, self.tag = k_per_query, max_passages, max_rounds, tag
         self.max_answer_tokens = max_answer_tokens
@@ -103,7 +103,7 @@ class ResearchAgent:
         res = AgentResult(question, "", [], [], [])
         try:
             try:
-                plan = llm.parse_json(self._llm(res, "decompose", DECOMPOSE_SYS, question, 200))
+                plan = llm.parse_json(self._llm(res, "decompose", DECOMPOSE_SYS, question, 300))
                 queries = [q for q in plan.get("queries", []) if isinstance(q, str) and q.strip()][:3] or [question]
             except ValueError:
                 queries = [question]
@@ -114,7 +114,7 @@ class ResearchAgent:
                 titles = "\n".join(f"- {h.title}" for _, _, h in pool.values())
                 try:
                     chk = llm.parse_json(self._llm(res, "check", CHECK_SYS,
-                                                   f"Question: {question}\n\nPapers found:\n{titles}", 200))
+                                                   f"Question: {question}\n\nPapers found:\n{titles}", 400))
                 except ValueError:
                     break
                 if chk.get("sufficient", True) or not chk.get("queries"):

@@ -1,0 +1,92 @@
+{
+ "split": "dev",
+ "n_pairs": 340,
+ "n_supported": 138,
+ "results": {
+  "nli": {
+   "precision": 0.8015,
+   "recall": 0.7899,
+   "f1": 0.7956,
+   "accuracy": 0.8353,
+   "api_cost": 0.0,
+   "llm_calls": 0,
+   "ms_per_pair": 17.22
+  },
+  "llm:gemini-2.5-flash-lite": {
+   "precision": 0.9192,
+   "recall": 0.6594,
+   "f1": 0.7679,
+   "accuracy": 0.8382,
+   "llm_calls": 340,
+   "api_cost": 0.02044,
+   "ms_per_pair": 377.25,
+   "label_dist": {
+    "supported": 99,
+    "partially": 33,
+    "unsupported": 208
+   }
+  },
+  "cascade(nli->gemini-2.5-flash-lite)": {
+   "precision": 0.8991,
+   "recall": 0.7101,
+   "f1": 0.7935,
+   "accuracy": 0.85,
+   "llm_calls": 111,
+   "llm_frac": 0.326,
+   "api_cost_est": 0.00667,
+   "band": {
+    "lo": 0.02,
+    "hi": 0.99,
+    "nli_decided_frac": 0.687,
+    "nli_decided_acc": 0.9113
+   },
+   "ms_per_pair": 16.75
+  }
+ },
+ "by_kind": {
+  "nli": {
+   "support": {
+    "n": 138,
+    "pred_supported_rate": 0.79
+   },
+   "contradict": {
+    "n": 71,
+    "pred_supported_rate": 0.155
+   },
+   "nei": {
+    "n": 131,
+    "pred_supported_rate": 0.122
+   }
+  },
+  "llm": {
+   "support": {
+    "n": 138,
+    "pred_supported_rate": 0.659
+   },
+   "contradict": {
+    "n": 71,
+    "pred_supported_rate": 0.042
+   },
+   "nei": {
+    "n": 131,
+    "pred_supported_rate": 0.038
+   }
+  },
+  "cascade": {
+   "support": {
+    "n": 138,
+    "pred_supported_rate": 0.71
+   },
+   "contradict": {
+    "n": 71,
+    "pred_supported_rate": 0.085
+   },
+   "nei": {
+    "n": 131,
+    "pred_supported_rate": 0.038
+   }
+  }
+ },
+ "api_spent_this_run": 0.02044,
+ "date": "2026-11-29 20:04"
+}

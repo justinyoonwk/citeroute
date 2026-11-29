@@ -48,6 +48,7 @@ def main():
     ap.add_argument("--methods", nargs="+", default=["bm25", "dense", "hybrid_linear", "hybrid_rrf", "hybrid_rerank"])
     ap.add_argument("--reranker", default="BAAI/bge-reranker-base")
     ap.add_argument("--rerank-n", type=int, default=50)
+    ap.add_argument("--rerank-base", default="hybrid_rrf")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--tag", default="")
     ap.add_argument("--extra", default="{}", help="json of extra Vespa query params, e.g. ranking weights")
@@ -56,12 +57,11 @@ def main():
     if a.limit:
         qs = qs[:a.limit]
         qrels = {q["qid"]: qrels[q["qid"]] for q in qs}
-    s = Searcher(a.reranker, a.rerank_n)
+    s = Searcher(a.reranker, a.rerank_n, a.rerank_base, json.loads(a.extra))
     embed_queries(["warmup"])
     out = {"bench": a.bench, "split": a.split, "n_queries": len(qs), "date": dt.datetime.now().isoformat(timespec="seconds"),
-           "embedder": "BAAI/bge-small-en-v1.5", "reranker": a.reranker, "rerank_n": a.rerank_n, "results": {}}
+           "embedder": "BAAI/bge-small-en-v1.5", "reranker": a.reranker, "rerank_n": a.rerank_n, "rerank_base": a.rerank_base, "extra": json.loads(a.extra), "results": {}}
     for m in a.methods:
-        extra = json.loads(a.extra)
         run, lat = {}, []
         # warm-up (JIT, caches, reranker load) not counted
         for q in qs[:5]:
