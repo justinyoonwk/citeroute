@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from citeroute.router.router import Router, handcrafted, rule_based  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts"))
+from run_grid import NLI_S_PER_CALL, gpu_seconds  # noqa: E402
+
 P_GRID = [0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99, 1.01]
 
 
@@ -36,7 +39,8 @@ def load_grid(gpu_price_s):
             r = json.loads(line)
             if r.get("error") or not r.get("judge") or r["judge"].get("overall") is None:
                 continue
-            gpu_s = r.get("gpu_s", 0.0)
+            # recomputed with the current accounting (local LLM share + per-search embed/rerank + NLI for verify=on)
+            gpu_s = gpu_seconds(r) + (NLI_S_PER_CALL * r["verify_info"].get("verifier_calls", 0) if r.get("verify") == "on" else 0.0)
             rows.setdefault(r["qid"], {"question": r["question"], "type": r["type"], "split": r["split"]})[cfg] = {
                 "q": r["judge"]["overall"], "api": r["api_cost"], "gpu_s": gpu_s,
                 "cost": r["api_cost"] + gpu_s * gpu_price_s, "cp": (r.get("check") or {}).get("citation_precision"),

@@ -37,6 +37,8 @@ def run_verified(agent: ResearchAgent, checker: CitationChecker, question: str, 
     info = {"strategy": strategy, "verifier_cost": 0.0, "verifier_cost_est": 0.0, "verifier_calls": 0,
             "verifier_llm_calls": 0, "regenerated": False}
     if res.error or not res.answer:
+        info["after"] = {"citation_recall": 0.0, "citation_precision": 0.0, "n_sentences": 0}
+        info["verdicts_before"] = []
         return res, info
     c1 = checker.check(res.answer, res.passages)
     info.update({"before": {k: c1[k] for k in ("citation_recall", "citation_precision", "n_sentences")},

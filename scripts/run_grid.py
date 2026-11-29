@@ -125,6 +125,15 @@ def main():
             lock = threading.Lock()
 
             def work(it):
+                try:
+                    return _work(it)
+                except llm.BudgetExceeded:
+                    raise
+                except Exception as e:  # record and continue; the row is retried on the next run
+                    print(f"[{rn}/{ln}] {it['qid']} failed: {type(e).__name__}: {e}"[:300], flush=True)
+                    return it["qid"]
+
+            def _work(it):
                 qid = it["qid"]
                 meta = {"qid": qid, "type": it["type"], "split": it["split"], "gold_ids": it["gold_ids"],
                         "retrieval": rn, "llm": ln}
@@ -151,7 +160,7 @@ def main():
                         res.calls = [dict(c, step=c["step"]) for c in res.calls]
                         r1 = {**meta, "verify": "on", **res.to_dict(), "verify_info": info,
                               "wall_s": r0.get("wall_s", 0) + time.time() - t0}
-                        r1["check"] = info["after"]
+                        r1["check"] = info.get("after", {"citation_recall": 0.0, "citation_precision": 0.0, "n_sentences": 0})
                     if not a.no_judge and "judge" not in r1 and not r1.get("error"):
                         r1["judge"] = J.judge(r1["question"], r1["answer"], r1["passages"], J.PRIMARY, tag="p4.judge")
                     # draft cost + revise call(s) + LLM share of the verifier
