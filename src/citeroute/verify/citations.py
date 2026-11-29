@@ -66,6 +66,7 @@ class CitationChecker:
         for k, r in zip(keys, results):
             reqs[k] = r
         cost = sum(r.get("cost", 0.0) for r in results if not r.get("cached"))
+        cost_est = sum(r.get("cost_est", 0.0) for r in results)
         n_llm = sum("llm" in r.get("backend", "") for r in results)
 
         def phi(premise_nums, claim):
@@ -94,4 +95,4 @@ class CitationChecker:
         return {"sentences": plan, "citation_recall": sum(rec) / len(rec) if rec else 0.0,
                 "citation_precision": sum(prec) / len(prec) if prec else 0.0,
                 "n_sentences": len(plan), "n_citations": len(prec), "verifier_calls": len(keys),
-                "verifier_llm_calls": n_llm, "verifier_cost": cost}
+                "verifier_llm_calls": n_llm, "verifier_cost": cost, "verifier_cost_est": cost_est}

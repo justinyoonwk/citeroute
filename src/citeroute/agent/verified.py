@@ -34,13 +34,14 @@ def run_verified(agent: ResearchAgent, checker: CitationChecker, question: str, 
                  base: AgentResult | None = None) -> tuple[AgentResult, dict]:
     t0 = time.time()
     res = base if base is not None else agent.run(question)
-    info = {"strategy": strategy, "verifier_cost": 0.0, "verifier_calls": 0, "verifier_llm_calls": 0, "regenerated": False}
+    info = {"strategy": strategy, "verifier_cost": 0.0, "verifier_cost_est": 0.0, "verifier_calls": 0,
+            "verifier_llm_calls": 0, "regenerated": False}
     if res.error or not res.answer:
         return res, info
     c1 = checker.check(res.answer, res.passages)
     info.update({"before": {k: c1[k] for k in ("citation_recall", "citation_precision", "n_sentences")},
                  "verdicts_before": [s["verdict"] for s in c1["sentences"]]})
-    for k in ("verifier_cost", "verifier_calls", "verifier_llm_calls"):
+    for k in ("verifier_cost", "verifier_cost_est", "verifier_calls", "verifier_llm_calls"):
         info[k] += c1[k]
     bad = [s for s in c1["sentences"] if s["verdict"] in ("unsupported", "partially")
            or (s["verdict"] == "uncited" and not DISCLAIMER.search(s["sentence"]))]
@@ -68,7 +69,7 @@ def run_verified(agent: ResearchAgent, checker: CitationChecker, question: str, 
         res.answer = agent._llm(res, "revise", REVISE_SYS, user, agent.max_answer_tokens).strip()
         info["regenerated"] = True
         c2 = checker.check(res.answer, res.passages)
-        for k in ("verifier_cost", "verifier_calls", "verifier_llm_calls"):
+        for k in ("verifier_cost", "verifier_cost_est", "verifier_calls", "verifier_llm_calls"):
             info[k] += c2[k]
         final_check = c2
     if bad:

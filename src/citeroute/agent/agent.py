@@ -82,6 +82,8 @@ class ResearchAgent:
         kw = {}
         if self.model.startswith("gpt-5"):
             kw = {"temperature": None, "reasoning": "minimal"}
+        elif self.model == "gemini-2.5-flash":
+            kw = {"reasoning": "minimal"}  # default thinking spends ~760 tokens even on short answers
         r = llm.call(self.model, user, system, max_tokens=max_tokens, tag=f"{self.tag}.{step}", **kw)
         res.calls.append({"step": step, "model": self.model, "in": r.input_tokens, "out": r.output_tokens,
                           "cost": r.cost_usd, "latency": round(r.latency_s, 3), "cached": r.cached})

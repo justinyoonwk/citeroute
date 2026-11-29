@@ -21,9 +21,11 @@ services:
       - "8000:8000"
     volumes:
       - ${HF_HOME_HOST:-~/.cache/huggingface}:/root/.cache/huggingface
+    environment:
+      - HF_HUB_OFFLINE=1
     command: >
       --model Qwen/Qwen2.5-7B-Instruct-AWQ --served-model-name qwen2.5-7b
-      --quantization awq_marlin --max-model-len 12288 --gpu-memory-utilization 0.55
+      --quantization awq_marlin --max-model-len 8192 --gpu-memory-utilization 0.55
       --max-num-seqs 32
     deploy:
       resources:

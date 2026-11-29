@@ -79,6 +79,7 @@ class LLMVerifier:
             low = r.text.lower()
             lab = next((l for l in ("unsupported", "partially", "supported") if l in low), "unsupported")
         return {"label": lab, "p_entail": None, "backend": f"llm:{self.model}", "cost": r.cost_usd,
+                "cost_est": llm.price(self.model, r.input_tokens, r.output_tokens),  # cache-proof cost
                 "latency_ms": r.latency_s * 1000, "cached": r.cached}
 
     def verify_many(self, pairs, workers=8):
