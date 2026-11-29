@@ -2,12 +2,12 @@
  "overall": {
   "judge1_vs_judge2": {
    "n": 60,
-   "spearman": 0.531,
-   "kappa_quadratic": 0.601,
-   "kappa_pass>=4": 0.328,
-   "exact": 0.333,
-   "mean_a": 3.95,
-   "mean_b": 3.717
+   "spearman": 0.589,
+   "kappa_quadratic": 0.659,
+   "kappa_pass>=4": 0.44,
+   "exact": 0.417,
+   "mean_a": 4.133,
+   "mean_b": 3.8
   },
   "judge1_vs_human": {
    "n": 0
@@ -19,11 +19,11 @@
  "groundedness": {
   "judge1_vs_judge2": {
    "n": 60,
-   "spearman": 0.331,
-   "kappa_quadratic": 0.551,
-   "kappa_pass>=4": 0.521,
-   "exact": 0.483,
-   "mean_a": 4.367,
+   "spearman": 0.41,
+   "kappa_quadratic": 0.62,
+   "kappa_pass>=4": 0.659,
+   "exact": 0.583,
+   "mean_a": 4.517,
    "mean_b": 4.267
   },
   "judge1_vs_human": {

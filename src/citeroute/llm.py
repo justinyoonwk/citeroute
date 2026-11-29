@@ -136,7 +136,9 @@ def _letsur(model, system, user, max_tokens, temperature, reasoning, timeout):
     d = r.json()
     text = "".join(c.get("text", "") for o in d.get("output", []) if o.get("type") == "message"
                    for c in o.get("content", []) if c.get("type") == "output_text")
-    u = d.get("usage") or {}
+    u = dict(d.get("usage") or {})
+    if d.get("status") == "incomplete":
+        u["incomplete"] = (d.get("incomplete_details") or {}).get("reason", "unknown")
     return text, u.get("input_tokens", 0), u.get("output_tokens", 0), u
 
 
@@ -220,6 +222,12 @@ def call(model: str, user: str, system: str | None = None, *, max_tokens: int = 
 
     dt = time.time() - t0
     cost = price(model, tin, tout)
+    if u.get("incomplete") and not text.strip() and max_tokens < 4096:
+        # all output budget went to (possibly hidden) reasoning: log the spent call, retry once with a larger budget
+        _log({"ts": time.time(), "model": model, "tag": tag, "input_tokens": tin, "output_tokens": tout,
+              "cost_usd": cost, "cached": False, "latency_s": round(dt, 3), "incomplete": u["incomplete"]})
+        return call(model, user, system, max_tokens=min(4096, int(max_tokens * 2.5)), temperature=temperature,
+                    reasoning=reasoning, tag=tag, use_cache=use_cache, timeout=timeout, retries=retries)
     _log({"ts": time.time(), "model": model, "tag": tag, "input_tokens": tin, "output_tokens": tout,
           "cost_usd": cost, "cached": False, "latency_s": round(dt, 3), "gpu_s": round(u.get("gpu_s", 0.0), 3)})
     if use_cache:

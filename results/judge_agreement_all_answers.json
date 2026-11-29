@@ -1,0 +1,58 @@
+{
+ "overall": {
+  "n": 216,
+  "spearman": 0.645,
+  "kappa_quadratic": 0.708,
+  "kappa_pass>=4": 0.578,
+  "exact": 0.468,
+  "mean_a": 3.949,
+  "mean_b": 3.648
+ },
+ "groundedness": {
+  "n": 216,
+  "spearman": 0.637,
+  "kappa_quadratic": 0.708,
+  "kappa_pass>=4": 0.614,
+  "exact": 0.551,
+  "mean_a": 4.278,
+  "mean_b": 3.972
+ },
+ "citation_quality": {
+  "n": 216,
+  "spearman": 0.609,
+  "kappa_quadratic": 0.571,
+  "kappa_pass>=4": 0.365,
+  "exact": 0.347,
+  "mean_a": 3.185,
+  "mean_b": 3.611
+ },
+ "completeness": {
+  "n": 216,
+  "spearman": 0.668,
+  "kappa_quadratic": 0.702,
+  "kappa_pass>=4": 0.629,
+  "exact": 0.444,
+  "mean_a": 3.856,
+  "mean_b": 3.5
+ },
+ "relevance": {
+  "n": 216,
+  "spearman": 0.611,
+  "kappa_quadratic": 0.554,
+  "kappa_pass>=4": 0.525,
+  "exact": 0.579,
+  "mean_a": 4.662,
+  "mean_b": 4.181
+ },
+ "n_answers": 216,
+ "mean_by_config": {
+  "hybrid_linear__claude-haiku-5-5": {
+   "judge1": 4.648,
+   "judge2": 4.463
+  },
+  "hybrid_linear__local_qwen2.5-7b": {
+   "judge1": 3.25,
+   "judge2": 2.833
+  }
+ }
+}

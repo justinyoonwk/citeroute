@@ -57,5 +57,28 @@ def main():
                 print(f"| {crit} | {k} | {v['n']} | {v['spearman']} | {v['kappa_quadratic']} | {v['kappa_pass>=4']} | {v['exact']} |")
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == "__main__" and "--all" not in sys.argv:
+    main()
+
+
+def all_runs():
+    """judge1 vs judge2 on every Phase 2 answer (larger n than the labeling sample)."""
+    rows = []
+    for f in sorted((ROOT / "runs/agent").glob("*.jsonl")):
+        rows += [json.loads(l) for l in open(f, encoding="utf-8")]
+    rows = [r for r in rows if r.get("judge") and r.get("judge2")]
+    out = {c: agree([r["judge"][c] for r in rows], [r["judge2"][c] for r in rows])
+           for c in ("overall", "groundedness", "citation_quality", "completeness", "relevance")}
+    out["n_answers"] = len(rows)
+    out["mean_by_config"] = {}
+    for cfg in sorted({r["config"] for r in rows}):
+        rs = [r for r in rows if r["config"] == cfg]
+        out["mean_by_config"][cfg] = {"judge1": round(sum(r["judge"]["overall"] for r in rs) / len(rs), 3),
+                                      "judge2": round(sum(r["judge2"]["overall"] for r in rs if r["judge2"]["overall"] is not None)
+                                                      / sum(r["judge2"]["overall"] is not None for r in rs), 3)}
+    json.dump(out, open(ROOT / "results/judge_agreement_all_answers.json", "w"), indent=1)
+    print(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__" and "--all" in sys.argv:
+    all_runs()

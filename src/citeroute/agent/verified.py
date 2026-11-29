@@ -15,6 +15,9 @@ from ..verify.citations import CitationChecker
 
 DISCLAIMER = re.compile(r"\b(do(es)? not|don't|no (information|evidence)|not (mention|cover|address|discuss)|insufficient|unclear)\b", re.I)
 
+NO_VERIFIED = ("I could not verify any statement against the retrieved abstracts, so I cannot give a cited answer "
+               "to this question from the current search results.")
+
 REVISE_SYS = ANSWER_SYS + (
     " A checker found that some sentences of your previous answer were not supported by the abstracts they cite. "
     "Write a corrected answer: keep supported content, fix or remove unsupported claims, and use the new abstracts "
@@ -69,18 +72,28 @@ def run_verified(agent: ResearchAgent, checker: CitationChecker, question: str, 
         user = (f"Question: {question}\n\nAbstracts:\n\n{_fmt_passages(passages)}\n\nPrevious answer:\n{res.answer}\n\n"
                 f"Sentences the checker flagged:\n{feedback}\n\nCorrected answer:")
         # passage numbers of the previous answer stay valid: old passages keep their numbers
-        res.answer = agent._llm(res, "revise", REVISE_SYS, user, agent.max_answer_tokens).strip()
+        revised = agent._llm(res, "revise", REVISE_SYS, user, agent.max_answer_tokens).strip()
         info["regenerated"] = True
-        c2 = checker.check(res.answer, res.passages)
-        for k in ("verifier_cost", "verifier_cost_est", "verifier_calls", "verifier_llm_calls"):
-            info[k] += c2[k]
-        final_check = c2
+        if revised:
+            res.answer = revised
+            c2 = checker.check(res.answer, res.passages)
+            for k in ("verifier_cost", "verifier_cost_est", "verifier_calls", "verifier_llm_calls"):
+                info[k] += c2[k]
+            final_check = c2
+        else:  # empty revision: fall back to pruning the first draft
+            info["revise_empty"] = True
     if bad:
-        res.answer = _prune(final_check)
-        final_check = checker.check(res.answer, res.passages) if res.answer else final_check
+        pruned = _prune(final_check)
+        if pruned:
+            res.answer = pruned
+            final_check = checker.check(res.answer, res.passages)
+        else:  # nothing verifiable is left: say so instead of returning an empty answer
+            res.answer = NO_VERIFIED
+            info["nothing_verified"] = True
     nums = {int(n) for n in re.findall(r"\[(\d+)\]", res.answer)}
     res.cited_ids = [p["id"] for p in res.passages if p["n"] in nums]
-    info["after"] = {k: final_check[k] for k in ("citation_recall", "citation_precision", "n_sentences")} if res.answer else \
-        {"citation_recall": 0.0, "citation_precision": 0.0, "n_sentences": 0}
+    info["after"] = ({k: final_check[k] for k in ("citation_recall", "citation_precision", "n_sentences")}
+                     if res.answer and not info.get("nothing_verified") else
+                     {"citation_recall": 0.0, "citation_precision": 0.0, "n_sentences": 0})
     info["verify_s"] = round(time.time() - t0, 2)
     return res, info
