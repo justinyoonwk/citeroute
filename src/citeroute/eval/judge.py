@@ -6,6 +6,8 @@ Judge models are from a different family than every generator (see DECISIONS.md)
 """
 from __future__ import annotations
 
+import re
+
 from .. import llm
 from ..agent.agent import _fmt_passages
 
@@ -32,13 +34,33 @@ def judge(question: str, answer: str, passages: list, model: str = PRIMARY, tag:
     user = (f"Question: {question}\n\nAbstracts given to the answerer:\n\n{_fmt_passages(passages)}\n\n"
             f"Answer to evaluate:\n{answer if answer.strip() else '(empty answer)'}")
     kw = {"temperature": None, "reasoning": "low"} if model.startswith("gpt-5") else {"temperature": 0.0}
-    r = llm.call(model, user, JUDGE_SYS, max_tokens=2500, tag=tag, **kw)
-    try:
-        d = llm.parse_json(r.text)
-        out = {c: float(d[c]) for c in CRITERIA}
-        out["rationale"] = str(d.get("rationale", ""))[:500]
-    except (ValueError, KeyError, TypeError):
+    cost = tin = tout = 0
+    for max_tokens in (2500, 6000):  # reasoning judges sometimes exhaust 2500 tokens before the JSON
+        r = llm.call(model, user, JUDGE_SYS, max_tokens=max_tokens, tag=tag, **kw)
+        cost, tin, tout = cost + r.cost_usd, tin + r.input_tokens, tout + r.output_tokens
+        out = _parse(r.text)
+        if out is not None:
+            break
+    if out is None:
         out = {c: None for c in CRITERIA}
         out["rationale"] = "PARSE_ERROR: " + r.text[:200]
-    out.update({"judge_model": model, "judge_cost": r.cost_usd, "judge_in": r.input_tokens, "judge_out": r.output_tokens})
+    out.update({"judge_model": model, "judge_cost": cost, "judge_in": tin, "judge_out": tout,
+                "judge_cost_est": llm.price(model, tin, tout)})
     return out
+
+
+def _parse(text):
+    try:
+        d = llm.parse_json(text)
+        out = {c: float(d[c]) for c in CRITERIA}
+        out["rationale"] = str(d.get("rationale", ""))[:500]
+        return out
+    except (ValueError, KeyError, TypeError):
+        pass
+    # truncated JSON: recover the numeric fields if all are present
+    found = {c: re.search(rf'"{c}"\s*:\s*([1-5](?:\.\d)?)', text) for c in CRITERIA}
+    if all(found.values()):
+        out = {c: float(m.group(1)) for c, m in found.items()}
+        out["rationale"] = "(recovered from truncated JSON)"
+        return out
+    return None

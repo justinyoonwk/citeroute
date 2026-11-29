@@ -35,6 +35,11 @@ class Hit:
     authors: list | None = None
 
 
+def clean_query(q: str) -> str:
+    """userQuery() parses Vespa query syntax; '*' (prefix) and 'x:y' (field) in raw text break or change it."""
+    return " ".join(q.replace("*", " ").replace(":", " ").split())
+
+
 def _source_filter(sources):
     if not sources:
         return ""
@@ -45,12 +50,20 @@ def vespa_query(method: str, query: str, k: int = 100, sources=None, qvec=None, 
                 extra: dict | None = None, timeout: float = 10.0, summary: str = "default"):
     flt = _source_filter(sources)
     th = target_hits or max(k, 100)
-    body = {"hits": k, "query": query, "timeout": f"{timeout}s", "presentation.summary": summary,
+    body = {"hits": k, "query": clean_query(query), "timeout": f"{timeout}s", "presentation.summary": summary,
             "ranking.softtimeout.enable": "false"}
     nn = f"({{targetHits:{th}}}nearestNeighbor(embedding, q))"
     if method in ("bm25", "bm25_title2"):
         body["yql"] = f"select * from paper where userQuery(){flt}"
         body["ranking"] = method
+        body["type"] = "weakAnd"
+    elif method == "bm25_or":  # exact OR retrieval (no weakAnd pruning), for the weakAnd ablation
+        body["yql"] = f"select * from paper where userQuery(){flt}"
+        body["ranking"] = "bm25"
+        body["type"] = "any"
+    elif method == "bm25_wand1k":  # weakAnd with a 10x larger target
+        body["yql"] = f"select * from paper where ({{targetHits:1000}}userQuery()){flt}"
+        body["ranking"] = "bm25"
         body["type"] = "weakAnd"
     elif method == "dense":
         body["yql"] = f"select * from paper where {nn}{flt}"
@@ -61,7 +74,7 @@ def vespa_query(method: str, query: str, k: int = 100, sources=None, qvec=None, 
         body["type"] = "weakAnd"
     else:
         raise ValueError(method)
-    if method != "bm25" and method != "bm25_title2":
+    if not method.startswith("bm25"):
         body["input.query(q)"] = list(map(float, qvec))
     if extra:
         body.update(extra)
@@ -103,7 +116,7 @@ class Searcher:
         """summary='short' returns ids/titles only (used by retrieval eval); rerank always needs abstracts."""
         t = {"embed_ms": 0.0, "vespa_ms": 0.0, "rerank_ms": 0.0}
         base = self.rerank_base if method == "hybrid_rerank" else method
-        if base not in ("bm25", "bm25_title2") and qvec is None:
+        if not base.startswith("bm25") and qvec is None:
             t0 = time.perf_counter()
             with _gpu_lock:
                 qvec = embed_queries([query])[0]

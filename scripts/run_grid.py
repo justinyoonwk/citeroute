@@ -52,13 +52,22 @@ class LockedNLI:
             return self.nli.verify_many(pairs)
 
 
+NLI_S_PER_CALL = 0.0172  # DeBERTa-v3-large fp16: 17.2 ms/pair on SciFact dev (results/verifier/scifact_dev_*.json, nli.ms_per_pair)
+
+
+def gpu_seconds(r):
+    """local LLM GPU time (latency / in-flight requests) + embedding and rerank time."""
+    return sum(c.get("gpu_s", 0.0) for c in r.get("calls", [])) + r.get("gpu_search_ms", 0.0) / 1000
+
+
 def api_cost(calls):
     return sum(llm.price(c["model"], c["in"], c["out"]) for c in calls)
 
 
 def to_result(d) -> AgentResult:
     r = AgentResult(d["question"], d["answer"], copy.deepcopy(d["passages"]), list(d["cited_ids"]),
-                    list(d["sub_queries"]), copy.deepcopy(d["calls"]), d["search_ms"], d["total_s"], d.get("error"))
+                    list(d["sub_queries"]), copy.deepcopy(d["calls"]), d["search_ms"], d.get("gpu_search_ms", 0.0),
+                    d["total_s"], d.get("error"))
     return r
 
 
@@ -125,6 +134,7 @@ def main():
                 if not a.no_judge and "judge" not in r0 and not r0.get("error"):
                     r0["judge"] = J.judge(r0["question"], r0["answer"], r0["passages"], J.PRIMARY, tag="p4.judge")
                 r0["api_cost"] = api_cost(r0.get("calls", []))
+                r0["gpu_s"] = gpu_seconds(r0)
                 with lock:
                     base[qid] = r0
                 if "on" in a.verify and not r0.get("error"):
@@ -140,6 +150,7 @@ def main():
                         r1["judge"] = J.judge(r1["question"], r1["answer"], r1["passages"], J.PRIMARY, tag="p4.judge")
                     # draft cost + revise call(s) + LLM share of the verifier
                     r1["api_cost"] = api_cost(r1.get("calls", [])) + r1["verify_info"].get("verifier_cost_est", 0.0)
+                    r1["gpu_s"] = gpu_seconds(r1) + NLI_S_PER_CALL * r1["verify_info"].get("verifier_calls", 0)
                     with lock:
                         veri[qid] = r1
                 return qid

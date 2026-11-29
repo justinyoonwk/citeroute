@@ -34,6 +34,7 @@ OPENROUTER_PREFIX = "openrouter/"
 _PRICES = json.loads((ROOT / "config" / "prices_letsur.json").read_text())["models"]
 _lock = threading.Lock()
 _sem = threading.BoundedSemaphore(int(os.environ.get("LLM_CONCURRENCY", "8")))
+_local_inflight = {"n": 0}  # concurrent local (vLLM) requests, for GPU-time attribution
 
 
 class BudgetExceeded(RuntimeError):
@@ -188,8 +189,18 @@ def call(model: str, user: str, system: str | None = None, *, max_tokens: int = 
         try:
             with _sem:
                 if model.startswith(LOCAL_PREFIX):
-                    text, tin, tout, u = _chat(LOCAL_URL, None, model.removeprefix(LOCAL_PREFIX), system, user,
-                                               max_tokens, temperature, timeout)
+                    with _lock:
+                        _local_inflight["n"] += 1
+                        n_start = _local_inflight["n"]
+                    try:
+                        text, tin, tout, u = _chat(LOCAL_URL, None, model.removeprefix(LOCAL_PREFIX), system, user,
+                                                   max_tokens, temperature, timeout)
+                    finally:
+                        with _lock:
+                            n_end = _local_inflight["n"]
+                            _local_inflight["n"] -= 1
+                    # GPU time attributed to this request = latency / average number of requests sharing the GPU
+                    u = dict(u, gpu_s=(time.time() - t0) / max(1.0, (n_start + n_end) / 2))
                 elif model.startswith(OPENROUTER_PREFIX):
                     text, tin, tout, u = _chat("https://openrouter.ai/api/v1/chat/completions",
                                                os.environ["OPENROUTER_API_KEY"], model.removeprefix(OPENROUTER_PREFIX),
@@ -210,7 +221,7 @@ def call(model: str, user: str, system: str | None = None, *, max_tokens: int = 
     dt = time.time() - t0
     cost = price(model, tin, tout)
     _log({"ts": time.time(), "model": model, "tag": tag, "input_tokens": tin, "output_tokens": tout,
-          "cost_usd": cost, "cached": False, "latency_s": round(dt, 3)})
+          "cost_usd": cost, "cached": False, "latency_s": round(dt, 3), "gpu_s": round(u.get("gpu_s", 0.0), 3)})
     if use_cache:
         _cache_put(k, {"text": text, "in": tin, "out": tout, "usage": u})
     return LLMResult(text, model, tin, tout, cost, dt, False, u)

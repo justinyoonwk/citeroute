@@ -68,9 +68,9 @@ def main():
             res = agent.run(it["question"])
             r = {"qid": it["qid"], "config": name, "method": a.method, "model": a.model, "type": it["type"],
                  "split": it["split"], "gold_ids": it["gold_ids"], **res.to_dict()}
-        if a.judge and "judge" not in r and not r.get("error"):
+        if a.judge and (r.get("judge") or {}).get("overall") is None and not r.get("error"):
             r["judge"] = J.judge(r["question"], r["answer"], r["passages"], J.PRIMARY, tag=a.tag.split(".")[0] + ".judge")
-        if a.judge2 and "judge2" not in r and not r.get("error"):
+        if a.judge2 and (r.get("judge2") or {}).get("overall") is None and not r.get("error"):
             r["judge2"] = J.judge(r["question"], r["answer"], r["passages"], J.SECOND, tag=a.tag.split(".")[0] + ".judge2")
         with lock:
             done[it["qid"]] = r

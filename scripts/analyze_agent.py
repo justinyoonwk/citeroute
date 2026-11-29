@@ -5,6 +5,7 @@ Per config: judge scores (mean, bootstrap CI), by question type, LitSearch gold-
 (in retrieved passages and in cited passages), cost per query (token-based), latency.
 """
 import json
+import re
 import statistics as st
 import sys
 from pathlib import Path
@@ -13,6 +14,26 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from citeroute import llm  # noqa: E402
 from citeroute.eval.metrics import bootstrap_ci  # noqa: E402
+
+
+_norm = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())[:80]  # noqa: E731
+GOLD_TITLES = {}
+
+
+def gold_titles(ids):
+    """LitSearch gold papers often also exist as arXiv copies; match by id OR normalized title."""
+    if not GOLD_TITLES:
+        for l in open(ROOT / "data/processed/docs_litsearch.jsonl", encoding="utf-8"):
+            d = json.loads(l)
+            GOLD_TITLES[d["id"]] = _norm(d["title"])
+    return [GOLD_TITLES.get(i, i) for i in ids]
+
+
+def gold_hit(r, cited_only=False):
+    ps = [p for p in r["passages"] if not cited_only or p["id"] in r["cited_ids"]]
+    ids, titles = {p["id"] for p in ps}, {_norm(p["title"]) for p in ps}
+    g = r["gold_ids"]
+    return sum(i in ids or t in titles for i, t in zip(g, gold_titles(g))) / len(g)
 
 
 def summarize(rows, key="judge"):
@@ -26,8 +47,8 @@ def summarize(rows, key="judge"):
             out["pass_rate>=4"] = round(sum(x >= 4 for x in v) / len(v), 3)
     lit = [r for r in rows if r.get("gold_ids") and not r.get("error")]
     if lit:
-        out["lit_gold_in_passages"] = round(st.mean(len(set(r["gold_ids"]) & {p["id"] for p in r["passages"]}) / len(r["gold_ids"]) for r in lit), 3)
-        out["lit_gold_cited"] = round(st.mean(len(set(r["gold_ids"]) & set(r["cited_ids"])) / len(r["gold_ids"]) for r in lit), 3)
+        out["lit_gold_in_passages"] = round(st.mean(gold_hit(r) for r in lit), 3)
+        out["lit_gold_cited"] = round(st.mean(gold_hit(r, True) for r in lit), 3)
     costs = [sum(llm.price(c["model"], c["in"], c["out"]) for c in r["calls"]) for r in rows if r.get("calls")]
     out["api_cost_per_query"] = round(st.mean(costs), 6) if costs else None
     out["tokens_in_per_query"] = round(st.mean(sum(c["in"] for c in r["calls"]) for r in rows if r.get("calls")), 0)

@@ -27,7 +27,9 @@ ES = "http://127.0.0.1:9200"
 S = requests.Session()
 
 
-def index():
+def index(sources=("scifact", "scidocs", "litsearch"), fresh=True):
+    if not fresh:
+        return _index_sources(sources)
     S.delete(f"{ES}/papers")
     mapping = {"settings": {"number_of_shards": 1, "number_of_replicas": 0, "refresh_interval": "-1",
                             "similarity": {"default": {"type": "BM25", "k1": 1.2, "b": 0.75}}},
@@ -35,7 +37,12 @@ def index():
                                            "title": {"type": "text", "analyzer": "english"},
                                            "abstract": {"type": "text", "analyzer": "english"}}}}
     S.put(f"{ES}/papers", json=mapping).raise_for_status()
-    for src in ("scifact", "scidocs", "litsearch"):
+    _index_sources(sources)
+
+
+def _index_sources(sources):
+    S.put(f"{ES}/papers/_settings", json={"index": {"refresh_interval": "-1"}})
+    for src in sources:
         t0, buf, n = time.time(), [], 0
         for line in open(ROOT / f"data/processed/docs_{src}.jsonl", encoding="utf-8"):
             d = json.loads(line)
@@ -70,7 +77,7 @@ def search(q, source, k=100):
     return [h["_id"] for h in r.json()["hits"]["hits"]], dt
 
 
-def eval_bench(bench, split):
+def eval_bench(bench, split, tag=""):
     from eval_retrieval import load
     qs, qrels = load(bench, split)
     for q in qs[:5]:
@@ -88,16 +95,22 @@ def eval_bench(bench, split):
                 "per_query_ndcg10": {q: round(p["ndcg@10"], 4) for q, p in per.items()}})
     f = ROOT / f"results/retrieval/{bench}_{split}.json"
     out = json.load(open(f)) if f.exists() else {"bench": bench, "split": split, "results": {}}
-    out["results"]["es_bm25"] = res
+    out["results"]["es_bm25" + tag] = res
     json.dump(out, open(f, "w"), indent=1)
-    print(f"{bench}/{split} es_bm25 nDCG@10 {res['ndcg@10']:.4f} R@100 {res['recall@100']:.4f} "
+    print(f"{bench}/{split} es_bm25{tag} nDCG@10 {res['ndcg@10']:.4f} R@100 {res['recall@100']:.4f} "
           f"MRR@10 {res['mrr@10']:.4f} p50 {res['p50_ms']}ms p95 {res['p95_ms']}ms")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["index", "eval"])
+    ap.add_argument("cmd", choices=["index", "add-arxiv", "eval"])
     ap.add_argument("--bench")
     ap.add_argument("--split", default="test")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
-    index() if a.cmd == "index" else eval_bench(a.bench, a.split)
+    if a.cmd == "index":
+        index()
+    elif a.cmd == "add-arxiv":  # same corpus size as Vespa (1.14M docs) for a fair latency comparison
+        index(("arxiv",), fresh=False)
+    else:
+        eval_bench(a.bench, a.split, a.tag)

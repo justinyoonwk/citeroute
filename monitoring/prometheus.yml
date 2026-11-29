@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: citeroute-api
+    static_configs:
+      - targets: ["host.docker.internal:8090"]
+  - job_name: vespa
+    metrics_path: /prometheus/v1/values
+    static_configs:
+      - targets: ["vespa:19092"]

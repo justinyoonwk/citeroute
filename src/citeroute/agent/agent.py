@@ -42,6 +42,7 @@ class AgentResult:
     sub_queries: list
     calls: list = field(default_factory=list)  # [{step, model, in, out, cost, latency, cached}]
     search_ms: float = 0.0
+    gpu_search_ms: float = 0.0  # embed + rerank time (GPU), part of search_ms
     total_s: float = 0.0
     error: str | None = None
 
@@ -86,13 +87,15 @@ class ResearchAgent:
             kw = {"reasoning": "minimal"}  # default thinking spends ~760 tokens even on short answers
         r = llm.call(self.model, user, system, max_tokens=max_tokens, tag=f"{self.tag}.{step}", **kw)
         res.calls.append({"step": step, "model": self.model, "in": r.input_tokens, "out": r.output_tokens,
-                          "cost": r.cost_usd, "latency": round(r.latency_s, 3), "cached": r.cached})
+                          "cost": r.cost_usd, "latency": round(r.latency_s, 3), "cached": r.cached,
+                          "gpu_s": round((r.raw_usage or {}).get("gpu_s", 0.0), 3)})
         return r.text
 
     def _search(self, res: AgentResult, queries, pool: dict, seen_titles: set):
         for q in queries:
             hits, t = self.s.search(q, self.method, k=self.k, sources=self.sources)
             res.search_ms += t["total_ms"]
+            res.gpu_search_ms += t["embed_ms"] + t["rerank_ms"]
             for rank, h in enumerate(hits):
                 nt = _norm_title(h.title)
                 if h.id in pool or nt in seen_titles:
