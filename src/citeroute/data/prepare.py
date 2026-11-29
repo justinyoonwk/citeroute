@@ -30,8 +30,12 @@ def write_jsonl(path, rows):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f￾￿]")
+
+
 def clean(s):
-    return re.sub(r"\s+", " ", str(s or "")).strip()
+    # Vespa rejects control code points in string fields
+    return re.sub(r"\s+", " ", _CTRL.sub(" ", str(s or ""))).strip()
 
 
 def split_ids(ids, frac_dev, seed, strata=None):
@@ -118,12 +122,10 @@ _MONTHS = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 
 
 def _first_version_year(versions):
-    try:
-        v0 = versions[0]
-        created = v0["created"] if isinstance(v0, dict) else v0
-        return int(re.search(r"\b(19|20)\d{2}\b", str(created)).group(0))
-    except Exception:
-        return None
+    # `versions` is a string like "[{'version': 'v1', 'created': 'Mon, 7 Dec 1998 ...'} ...]";
+    # the first 4-digit year in it is the v1 submission year
+    m = re.search(r"\b(19|20)\d{2}\b", str(versions))
+    return int(m.group(0)) if m else None
 
 
 if __name__ == "__main__":

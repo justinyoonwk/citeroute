@@ -1,0 +1,49 @@
+qid,type,question
+rq01,lookup,What is the main idea of the LoRA method for fine-tuning large language models?
+rq02,lookup,How does ColBERT perform late interaction for passage retrieval?
+rq03,lookup,What problem does the FlashAttention algorithm solve and how?
+rq04,lookup,What is speculative decoding for large language model inference?
+rq05,lookup,How does the HNSW algorithm build its graph for approximate nearest neighbor search?
+rq06,lookup,What is direct preference optimization (DPO) and how does it differ from RLHF with PPO?
+rq07,lookup,What does the SPLADE model do for first-stage retrieval?
+rq08,lookup,How does retrieval-augmented generation (RAG) combine a retriever with a sequence-to-sequence generator?
+rq09,lookup,What is the mixture-of-experts layer with sparse gating used in large transformer models?
+rq10,lookup,What is the Chinchilla compute-optimal scaling result for language models?
+rq11,lookup,How does product quantization compress vectors for similarity search?
+rq12,lookup,What is self-consistency decoding for chain-of-thought reasoning?
+rq13,comparison,How do dense retrievers compare with BM25 on zero-shot out-of-domain retrieval benchmarks?
+rq14,comparison,What are the trade-offs between LoRA and full fine-tuning in quality and memory?
+rq15,comparison,How do cross-encoder rerankers compare with bi-encoders in accuracy and latency?
+rq16,comparison,How does reciprocal rank fusion compare with linear score combination for hybrid search?
+rq17,comparison,How does DPO compare with PPO-based RLHF in alignment quality and training stability?
+rq18,comparison,How do state space models such as Mamba compare with transformers on long sequences?
+rq19,comparison,How does 4-bit quantization (GPTQ or AWQ) affect LLM accuracy compared with 8-bit or FP16?
+rq20,comparison,How do LLM-as-a-judge evaluations agree with human judgments compared with metrics like BLEU or ROUGE?
+rq21,comparison,How does contrastive pretraining like CLIP compare with supervised ImageNet pretraining for transfer?
+rq22,comparison,How do graph neural networks compare with transformers on molecular property prediction?
+rq23,comparison,How does knowledge distillation compare with pruning for compressing BERT-style models?
+rq24,comparison,How do learned sparse retrieval methods compare with dense retrieval in efficiency and effectiveness?
+rq25,recent,What methods have been proposed since 2024 to verify citations or attributions in LLM-generated answers?
+rq26,recent,What are recent approaches to routing queries between cheap and expensive LLMs to reduce cost?
+rq27,recent,What recent work studies hallucination detection for retrieval-augmented generation?
+rq28,recent,What are recent methods for long-context evaluation of language models beyond needle-in-a-haystack tests?
+rq29,recent,What recent approaches use reinforcement learning with verifiable rewards to improve LLM reasoning?
+rq30,recent,What are recent techniques for KV cache compression in LLM inference?
+rq31,recent,What recent work builds LLM agents for scientific literature search or review?
+rq32,recent,What are recent findings on test-time compute scaling for language models?
+rq33,recent,What recent benchmarks evaluate deep research or multi-step web search agents?
+rq34,recent,What are recent methods to reduce position bias or self-preference bias in LLM judges?
+rq35,recent,What recent work applies multi-vector or late-interaction retrieval to long documents?
+rq36,recent,What are recent approaches to synthetic query generation for training retrievers?
+rq37,multihop,Which retrieval methods were used in the papers that introduced the BEIR benchmark and how did dense models perform there?
+rq38,multihop,What reranking model does RankGPT use and how does it compare with monoT5 on TREC Deep Learning?
+rq39,multihop,What base model and data were used to train Alpaca and how was its quality evaluated?
+rq40,multihop,What attention mechanism does Longformer use and which later models adopted sliding-window attention?
+rq41,multihop,Which tokenization method does T5 use and how does it differ from GPT-2's byte-level BPE?
+rq42,multihop,What retriever does Atlas use and how does its few-shot performance compare with much larger closed-book models?
+rq43,multihop,What NLI model does the ALCE benchmark use to evaluate citations and what are its citation metrics?
+rq44,multihop,How was the SciFact dataset constructed and what models performed best on it?
+rq45,multihop,What datasets were used to train the E5 text embedding models and how do they rank on MTEB?
+rq46,multihop,Which loss function does Sentence-BERT use for training and what tasks was it evaluated on?
+rq47,multihop,What is the reward model in InstructGPT trained on and how is it used in PPO?
+rq48,multihop,What index structure does FAISS use for billion-scale search on GPUs and what speedups were reported?

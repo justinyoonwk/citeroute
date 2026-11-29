@@ -40,6 +40,13 @@ schema paper {
         }
     }
 
+    document-summary short {
+        summary id {}
+        summary title {}
+        summary source {}
+        summary year {}
+    }
+
     fieldset default {
         fields: title, abstract
     }
