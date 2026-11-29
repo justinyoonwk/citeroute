@@ -1,0 +1,65 @@
+8.788.13: Pulling from vespaengine/vespa
+14a7ea3c6eff: Pulling fs layer
+0e95b9c512b8: Pulling fs layer
+cad7d048ad00: Pulling fs layer
+f62bc2e8812b: Pulling fs layer
+4f7a0ebc0d0a: Pulling fs layer
+cad7d048ad00: Download complete
+f62bc2e8812b: Download complete
+4f7a0ebc0d0a: Download complete
+14a7ea3c6eff: Download complete
+0e95b9c512b8: Download complete
+Digest: sha256:c9b0872b7576fec34ec7c006138eb0c67b409def3a1bcb70e79869f9bca88933
+Status: Downloaded newer image for vespaengine/vespa:8.788.13
+docker.io/vespaengine/vespa:8.788.13
+v0.10.1.1: Pulling from vllm/vllm-openai
+ed71f8f81b33: Pulling fs layer
+72ac9ccfda38: Pulling fs layer
+cfafcbcafa90: Pulling fs layer
+8b4717565e49: Pulling fs layer
+73389fbd088f: Pulling fs layer
+5601308b3ac6: Pulling fs layer
+c1d2af7fad0f: Pulling fs layer
+6b2035e8b73e: Pulling fs layer
+6943bc2b2a4f: Pulling fs layer
+e823cd95c6cd: Pulling fs layer
+e83f8bb4ed00: Pulling fs layer
+a0c7018b3e30: Pulling fs layer
+6d3dfa1a46c1: Pulling fs layer
+de1d03310308: Pulling fs layer
+0264850675f7: Pulling fs layer
+05d8aac882d1: Pulling fs layer
+7c16df7fe3fc: Pulling fs layer
+b95112eaf283: Pulling fs layer
+030ef8250936: Pulling fs layer
+364f0c081701: Pulling fs layer
+470c1e8e9c07: Pulling fs layer
+41a8f8f908e2: Pulling fs layer
+f6e6ccbcb526: Pulling fs layer
+ce8fc7953262: Pulling fs layer
+439fac53ba59: Pulling fs layer
+62a90ffb9a67: Pulling fs layer
+8f84a9f2102e: Pulling fs layer
+7501bc235d7e: Pulling fs layer
+8b4717565e49: Download complete
+cfafcbcafa90: Download complete
+72ac9ccfda38: Download complete
+ed71f8f81b33: Download complete
+62a90ffb9a67: Download complete
+7501bc235d7e: Download complete
+a0c7018b3e30: Download complete
+c1d2af7fad0f: Download complete
+e83f8bb4ed00: Download complete
+05d8aac882d1: Download complete
+73389fbd088f: Download complete
+de1d03310308: Download complete
+ce8fc7953262: Download complete
+7c16df7fe3fc: Download complete
+5601308b3ac6: Download complete
+364f0c081701: Download complete
+b95112eaf283: Download complete
+439fac53ba59: Download complete
+f6e6ccbcb526: Download complete
+6d3dfa1a46c1: Download complete
+8f84a9f2102e: Download complete
+41a8f8f908e2: Download complete

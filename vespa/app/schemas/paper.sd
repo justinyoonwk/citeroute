@@ -1,0 +1,98 @@
+schema paper {
+    document paper {
+        field id type string {
+            indexing: attribute | summary
+            attribute: fast-search
+        }
+        field source type string {
+            indexing: attribute | summary
+            attribute: fast-search
+        }
+        field title type string {
+            indexing: index | summary
+            index: enable-bm25
+        }
+        field abstract type string {
+            indexing: index | summary
+            index: enable-bm25
+        }
+        field authors type array<string> {
+            indexing: summary
+        }
+        field year type int {
+            indexing: attribute | summary
+        }
+        field categories type array<string> {
+            indexing: attribute | summary
+            attribute: fast-search
+        }
+        field embedding type tensor<bfloat16>(x[384]) {
+            indexing: attribute | index
+            attribute {
+                distance-metric: prenormalized-angular
+            }
+            index {
+                hnsw {
+                    max-links-per-node: 16
+                    neighbors-to-explore-at-insert: 200
+                }
+            }
+        }
+    }
+
+    fieldset default {
+        fields: title, abstract
+    }
+
+    rank-profile bm25 {
+        first-phase {
+            expression: bm25(title) + bm25(abstract)
+        }
+        match-features: bm25(title) bm25(abstract)
+    }
+
+    rank-profile bm25_title2 inherits bm25 {
+        first-phase {
+            expression: 2 * bm25(title) + bm25(abstract)
+        }
+    }
+
+    rank-profile dense {
+        inputs {
+            query(q) tensor<float>(x[384])
+        }
+        first-phase {
+            expression: closeness(field, embedding)
+        }
+        match-features: closeness(field, embedding)
+    }
+
+    # hybrid: retrieve with (userQuery OR nearestNeighbor); fuse in global-phase
+    rank-profile hybrid_linear inherits dense {
+        function lex() {
+            expression: bm25(title) + bm25(abstract)
+        }
+        function sem() {
+            expression: closeness(field, embedding)
+        }
+        first-phase {
+            expression: lex + 10 * sem
+        }
+        global-phase {
+            expression: query(wl) * normalize_linear(lex) + (1 - query(wl)) * normalize_linear(sem)
+            rerank-count: 1000
+        }
+        inputs {
+            query(q) tensor<float>(x[384])
+            query(wl) double: 0.3
+        }
+        match-features: lex sem
+    }
+
+    rank-profile hybrid_rrf inherits hybrid_linear {
+        global-phase {
+            expression: reciprocal_rank(lex, 60) + reciprocal_rank(sem, 60)
+            rerank-count: 1000
+        }
+    }
+}

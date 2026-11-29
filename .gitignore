@@ -1,0 +1,17 @@
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+cache/
+data/
+logs/*.jsonl
+!logs/.gitkeep
+runs/
+*.npy
+*.npz
+*.parquet
+*.pt
+*.safetensors
+.ipynb_checkpoints/
+vespa/app.zip

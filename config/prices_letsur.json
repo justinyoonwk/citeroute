@@ -1,0 +1,525 @@
+{
+ "source": "Letsur GET /v1/models pricing field, fetched 2026-11-29, unit assumed USD per token",
+ "models": {
+  "gpt-image-2.5-flare": {
+   "input": 8e-06,
+   "output": 3e-05
+  },
+  "kimi-k2.6": {
+   "input": 9.5e-07,
+   "output": 4.655e-06
+  },
+  "kimi-k2-thinking": {
+   "input": 6e-07,
+   "output": 2.5e-06
+  },
+  "gpt-5.4": {
+   "input": 2.5e-06,
+   "output": 1.5e-05
+  },
+  "o3-mini": {
+   "input": 1.1e-06,
+   "output": 4.4e-06
+  },
+  "gpt-6.2-astra": {
+   "input": 8e-06,
+   "output": 4e-05
+  },
+  "gpt-audio-mini": {
+   "input": 6e-07,
+   "output": 2.4e-06
+  },
+  "gemini-2.5-pro": {
+   "input": 1.25e-06,
+   "output": 1e-05
+  },
+  "minimax-m2.7": {
+   "input": 3e-07,
+   "output": 1.2e-06
+  },
+  "gemini-2.5-flash": {
+   "input": 3e-07,
+   "output": 2.5e-06
+  },
+  "gpt-5.2": {
+   "input": 1.75e-06,
+   "output": 1.4e-05
+  },
+  "gpt-6-sol": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "gpt-6.1-terra": {
+   "input": 1e-06,
+   "output": 5e-06
+  },
+  "gemini-4-neon": {
+   "input": 3e-06,
+   "output": 1.5e-05
+  },
+  "grok-4.6": {
+   "input": 2e-06,
+   "output": 6e-06
+  },
+  "muse-spark-1.3": {
+   "input": 1.25e-06,
+   "output": 4.25e-06
+  },
+  "gpt-5.5": {
+   "input": 5e-06,
+   "output": 3e-05
+  },
+  "gpt-image-2": {
+   "input": 8e-06,
+   "output": 3e-05
+  },
+  "claude-fable-5-1": {
+   "input": 1e-05,
+   "output": 5e-05
+  },
+  "gemini-4-carbon": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "grok-4.3": {
+   "input": 1.25e-06,
+   "output": 2.5e-06
+  },
+  "jev-latest": {
+   "input": 4.2e-08,
+   "output": 0.0
+  },
+  "o3": {
+   "input": 2e-06,
+   "output": 8e-06
+  },
+  "claude-opus-5": {
+   "input": 5e-06,
+   "output": 2.5e-05
+  },
+  "gpt-5.1-codex": {
+   "input": 1.25e-06,
+   "output": 1e-05
+  },
+  "claude-opus-4-8": {
+   "input": 5e-06,
+   "output": 2.5e-05
+  },
+  "deepseek-v4-pro-0813": {
+   "input": 1.32e-06,
+   "output": 3.96e-06
+  },
+  "claude-opus-4-5-20251101": {
+   "input": 5e-06,
+   "output": 2.5e-05
+  },
+  "glm-5-turbo": {
+   "input": 1.2e-06,
+   "output": 4e-06
+  },
+  "gpt-5.5-pro-2026-04-23": {
+   "input": 3e-05,
+   "output": 0.00018
+  },
+  "glm-5.3-flash": {
+   "input": 9.1e-08,
+   "output": 3.15e-07
+  },
+  "gemini-3.5-flash-lite": {
+   "input": 3e-07,
+   "output": 2.5e-06
+  },
+  "qwen3.6-plus": {
+   "input": 2.78e-07,
+   "output": 1.67e-06
+  },
+  "gemini-3.1-flash-image": {
+   "input": 5e-07,
+   "output": 3e-06
+  },
+  "minimax-m2.5": {
+   "input": 1.5e-07,
+   "output": 9.5e-07
+  },
+  "glm-4.7": {
+   "input": 6e-07,
+   "output": 2.2e-06
+  },
+  "gpt-5.5-pro": {
+   "input": 3e-05,
+   "output": 0.00018
+  },
+  "gpt-5.4-mini": {
+   "input": 7.5e-07,
+   "output": 4.5e-06
+  },
+  "gpt-6.1-sol": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "qwen3.7-plus": {
+   "input": 3.2e-07,
+   "output": 1.28e-06
+  },
+  "claude-opus-4-7": {
+   "input": 5e-06,
+   "output": 2.5e-05
+  },
+  "gpt-5.6": {
+   "input": 5e-06,
+   "output": 3e-05
+  },
+  "gemini-omni-flash-1.2": {
+   "input": 1.5e-06,
+   "output": 9e-06
+  },
+  "kimi-k3": {
+   "input": 3e-06,
+   "output": 1.5e-05
+  },
+  "deepseek-v4.1-flash": {
+   "input": 3e-07,
+   "output": 1.2e-06
+  },
+  "text-embedding-3-large": {
+   "input": 1.3e-07,
+   "output": 0.0
+  },
+  "grok-4.20": {
+   "input": 1.25e-06,
+   "output": 2.5e-06
+  },
+  "glm-5.3-flashx": {
+   "input": 3.7e-07,
+   "output": 1.25e-06
+  },
+  "claude-opus-5-5": {
+   "input": 4e-06,
+   "output": 2e-05
+  },
+  "gpt-5-mini": {
+   "input": 2.5e-07,
+   "output": 2e-06
+  },
+  "kimi-k3.1-pro": {
+   "input": 1.26e-06,
+   "output": 6.65e-06
+  },
+  "deepseek-v4.1-flash-1017": {
+   "input": 1.4e-07,
+   "output": 5.6e-07
+  },
+  "gpt-4.1": {
+   "input": 2e-06,
+   "output": 8e-06
+  },
+  "qwen3.8-max": {
+   "input": 2e-06,
+   "output": 6e-06
+  },
+  "minimax-m3": {
+   "input": 3e-07,
+   "output": 1.2e-06
+  },
+  "o4-mini": {
+   "input": 1.1e-06,
+   "output": 4.4e-06
+  },
+  "gemini-3.1-flash-image-preview": {
+   "input": 5e-07,
+   "output": 3e-06
+  },
+  "claude-opus-4-6": {
+   "input": 5e-06,
+   "output": 2.5e-05
+  },
+  "claude-haiku-5-5": {
+   "input": 1e-07,
+   "output": 5e-07
+  },
+  "solar-mini4": {
+   "input": 5e-08,
+   "output": 2e-07
+  },
+  "gpt-5.6-sol": {
+   "input": 4e-06,
+   "output": 2e-05
+  },
+  "gpt-4o-mini": {
+   "input": 1.5e-07,
+   "output": 6e-07
+  },
+  "gpt-5.4-2026-03-05": {
+   "input": 2.5e-06,
+   "output": 1.5e-05
+  },
+  "glm-4.5": {
+   "input": 6e-07,
+   "output": 2.2e-06
+  },
+  "gpt-5.1-codex-mini": {
+   "input": 2.5e-07,
+   "output": 2e-06
+  },
+  "glm-5.3": {
+   "input": 9.1e-07,
+   "output": 2.94e-06
+  },
+  "gemini-3.8-flash": {
+   "input": 7.5e-07,
+   "output": 3.75e-06
+  },
+  "claude-fable-5-2": {
+   "input": 8e-06,
+   "output": 4e-05
+  },
+  "gpt-5.2-pro": {
+   "input": 2.1e-05,
+   "output": 0.000168
+  },
+  "gpt-5-nano": {
+   "input": 5e-08,
+   "output": 4e-07
+  },
+  "claude-sonnet-4-5-20250929": {
+   "input": 3e-06,
+   "output": 1.5e-05
+  },
+  "claude-sonnet-5": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "jev-1.13.0": {
+   "input": 4.2e-08,
+   "output": 0.0
+  },
+  "muse-wonder-1.0": {
+   "input": 4e-06,
+   "output": 2e-05
+  },
+  "qwen3-coder-flash": {
+   "input": 3e-07,
+   "output": 1.5e-06
+  },
+  "solar-mini-4-5-preview": {
+   "input": 1e-08,
+   "output": 4e-08
+  },
+  "solar-pro4": {
+   "input": 1.5e-07,
+   "output": 6e-07
+  },
+  "gemini-3.1-flash-lite": {
+   "input": 2.5e-07,
+   "output": 1.5e-06
+  },
+  "gpt-4.1-nano": {
+   "input": 1e-07,
+   "output": 4e-07
+  },
+  "gpt-6.2-sol": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "gpt-5": {
+   "input": 1.25e-06,
+   "output": 1e-05
+  },
+  "glm-5.2": {
+   "input": 9.5e-07,
+   "output": 3e-06
+  },
+  "gpt-6-luna": {
+   "input": 1e-07,
+   "output": 5e-07
+  },
+  "claude-haiku-4-5-20251001": {
+   "input": 1e-06,
+   "output": 5e-06
+  },
+  "gpt-5.6-terra": {
+   "input": 2e-06,
+   "output": 1.2e-05
+  },
+  "gemini-nano-banana-2.1": {
+   "input": 1.5e-06,
+   "output": 7.5e-06
+  },
+  "claude-fable-5": {
+   "input": 1e-05,
+   "output": 5e-05
+  },
+  "gemini-3.7-flash": {
+   "input": 7.5e-07,
+   "output": 3.75e-06
+  },
+  "muse-spark-1.2": {
+   "input": 1.25e-06,
+   "output": 4.25e-06
+  },
+  "qwen3.7-max": {
+   "input": 1.25e-06,
+   "output": 3.75e-06
+  },
+  "minimax-m2.1": {
+   "input": 2.9e-07,
+   "output": 9.5e-07
+  },
+  "qwen3-coder-next": {
+   "input": 5e-07,
+   "output": 1.2e-06
+  },
+  "gpt-5.1": {
+   "input": 1.25e-06,
+   "output": 1e-05
+  },
+  "o1": {
+   "input": 1.5e-05,
+   "output": 6e-05
+  },
+  "deepseek-v4-flash": {
+   "input": 2.2e-07,
+   "output": 6.6e-07
+  },
+  "gpt-5.5-2026-04-23": {
+   "input": 5e-06,
+   "output": 3e-05
+  },
+  "glm-5.1": {
+   "input": 1.4e-06,
+   "output": 4.4e-06
+  },
+  "kimi-k2.7-code": {
+   "input": 7.4e-07,
+   "output": 3.5e-06
+  },
+  "deepseek-v4-pro": {
+   "input": 1.32e-06,
+   "output": 3.96e-06
+  },
+  "gemini-3.6-flash": {
+   "input": 7.5e-07,
+   "output": 3.75e-06
+  },
+  "gemini-3-flash-preview": {
+   "input": 5e-07,
+   "output": 3e-06
+  },
+  "gemini-3-pro-image": {
+   "input": 2e-06,
+   "output": 1.2e-05
+  },
+  "kimi-k2.5": {
+   "input": 6e-07,
+   "output": 3e-06
+  },
+  "gpt-4.1-mini": {
+   "input": 4e-07,
+   "output": 1.6e-06
+  },
+  "o3-pro": {
+   "input": 2e-05,
+   "output": 8e-05
+  },
+  "gemini-2.5-flash-image": {
+   "input": 3e-07,
+   "output": 2.5e-06
+  },
+  "claude-sonnet-4-6": {
+   "input": 3e-06,
+   "output": 1.5e-05
+  },
+  "gpt-4o": {
+   "input": 2.5e-06,
+   "output": 1e-05
+  },
+  "gemini-3-pro-image-preview": {
+   "input": 2e-06,
+   "output": 1.2e-05
+  },
+  "qwen3.5-flash": {
+   "input": 5e-08,
+   "output": 4e-07
+  },
+  "gemini-2.5-flash-lite": {
+   "input": 1e-07,
+   "output": 4e-07
+  },
+  "glm-4.5-air": {
+   "input": 2e-07,
+   "output": 1.1e-06
+  },
+  "glm-5": {
+   "input": 1e-06,
+   "output": 3.2e-06
+  },
+  "glm-4.6": {
+   "input": 6e-07,
+   "output": 2.2e-06
+  },
+  "gemini-4-argon": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "text-embedding-3-small": {
+   "input": 2e-08,
+   "output": 0.0
+  },
+  "gpt-6-astra": {
+   "input": 1e-05,
+   "output": 5e-05
+  },
+  "deepseek-v4-flash-0731": {
+   "input": 2.2e-07,
+   "output": 6.6e-07
+  },
+  "gemini-3.1-pro-preview": {
+   "input": 2e-06,
+   "output": 1.2e-05
+  },
+  "qwen3.7-flash": {
+   "input": 3e-08,
+   "output": 1.3e-07
+  },
+  "claude-sonnet-5-5": {
+   "input": 2e-06,
+   "output": 1e-05
+  },
+  "gpt-5.4-nano": {
+   "input": 2e-07,
+   "output": 1.25e-06
+  },
+  "gpt-image-2.5-sunburst": {
+   "input": 8e-06,
+   "output": 3e-05
+  },
+  "gpt-audio-1.5": {
+   "input": 2.5e-06,
+   "output": 1e-05
+  },
+  "gemini-3.5-flash": {
+   "input": 1.5e-06,
+   "output": 9e-06
+  },
+  "gpt-5-codex": {
+   "input": 1.25e-06,
+   "output": 1e-05
+  },
+  "qwen3-coder": {
+   "input": 3e-07,
+   "output": 1.5e-06
+  },
+  "gpt-5.6-luna": {
+   "input": 2e-07,
+   "output": 1.2e-06
+  },
+  "qwen3.5-plus": {
+   "input": 4e-07,
+   "output": 1.2e-06
+  },
+  "text-embedding-ada-002": {
+   "input": 1e-07,
+   "output": 0.0
+  }
+ }
+}

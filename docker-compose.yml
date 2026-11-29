@@ -1,0 +1,54 @@
+services:
+  vespa:
+    image: vespaengine/vespa:8.788.13
+    container_name: vespa
+    hostname: vespa-container
+    ports:
+      - "8080:8080"
+      - "19071:19071"
+      - "19092:19092"   # metrics (prometheus format at /prometheus/v1/values)
+    volumes:
+      - vespa-var:/opt/vespa/var
+      - vespa-logs:/opt/vespa/logs
+      - ./vespa:/work/vespa
+    restart: unless-stopped
+
+  vllm:
+    image: vllm/vllm-openai:v0.10.1.1
+    container_name: vllm
+    profiles: ["llm"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ${HF_HOME_HOST:-~/.cache/huggingface}:/root/.cache/huggingface
+    command: >
+      --model Qwen/Qwen2.5-7B-Instruct-AWQ --served-model-name qwen2.5-7b
+      --quantization awq_marlin --max-model-len 12288 --gpu-memory-utilization 0.55
+      --max-num-seqs 32
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    ipc: host
+    restart: unless-stopped
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.3
+    container_name: es
+    profiles: ["es"]
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms2g -Xmx2g
+    ports:
+      - "9200:9200"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+volumes:
+  vespa-var:
+  vespa-logs:
+  es-data:
