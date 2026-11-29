@@ -1,0 +1,9 @@
+tools: ["search_papers", "verified_answer"]
+
+I could not verify any statement against the retrieved abstracts, so I cannot give a cited answer to this question from the current search results.
+
+References:
+
+
+verifier: citation recall 0.00, precision 0.00
+(config rerank__haiku__on, est. cost $0.0020)

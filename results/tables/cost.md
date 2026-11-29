@@ -2,18 +2,20 @@
 |---|---:|---:|---:|---:|
 | P0 API probes | 0.00 | 0.0 | 5 | 1 |
 | P2 agent + judges | 1.08 | 8.0 | 1642 | 5 |
-| P3 verifier | 0.02 | 5.0 | 339 | 140 |
-| P4 router grid | 2.92 | 11.0 | 6085 | 5622 |
-| **total** | **4.03** | 30 (budget) | 8071 | 5768 |
+| P3 verifier | 0.16 | 5.0 | 894 | 301 |
+| P4 router grid | 9.04 | 11.0 | 12469 | 11658 |
+| P5 interleaving A/B | 0.09 | 3.0 | 946 | 0 |
+| P5/P6 serving demo calls | 0.00 | - | 10 | 45 |
+| **total** | **10.37** | 30 (budget) | 15966 | 12010 |
 
 | model | API cost (USD) | paid calls | input tokens | output tokens |
 |---|---:|---:|---:|---:|
-| gpt-5-mini | 1.870 | 1225 | 3,558,677 | 490,151 |
-| claude-haiku-5-5 | 0.938 | 1774 | 5,123,804 | 851,653 |
+| gpt-5-mini | 3.917 | 2596 | 7,396,683 | 1,034,114 |
+| claude-sonnet-5-5 | 3.609 | 471 | 1,242,703 | 112,349 |
+| claude-haiku-5-5 | 0.940 | 1778 | 5,135,216 | 853,380 |
+| gemini-2.5-flash | 0.899 | 947 | 1,497,597 | 179,921 |
+| gemini-2.5-flash-lite | 0.619 | 8447 | 4,916,558 | 318,776 |
 | deepseek-v4.1-flash-1017 | 0.389 | 336 | 892,042 | 471,115 |
-| claude-sonnet-5-5 | 0.364 | 48 | 107,540 | 14,924 |
-| gemini-2.5-flash-lite | 0.289 | 4130 | 2,251,402 | 160,415 |
-| gemini-2.5-flash | 0.181 | 233 | 313,249 | 34,966 |
-| local/qwen2.5-7b | 0.000 | 325 | 300,709 | 23,951 |
+| local/qwen2.5-7b | 0.000 | 1391 | 2,057,184 | 125,142 |
 
 Cost = logged tokens x Letsur list price (config/prices_letsur.json); local vLLM calls are $0. Cache hits cost nothing and are counted separately.

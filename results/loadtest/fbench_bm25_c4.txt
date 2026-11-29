@@ -1,0 +1,37 @@
+Starting clients...
+Stopping clients
+Clients stopped.
+....
+Clients Joined.
+*** HTTP keep-alive statistics ***
+connection reuse count -- 3259
+***************** Benchmark Summary *****************
+clients:                       4
+ran for:                      30 seconds
+cycle time:                    0 ms
+lower response limit:          0 bytes
+skipped requests:              0
+failed requests:               0
+successful requests:        3263
+cycles not held:            3263
+minimum response time:      8.59 ms
+maximum response time:    135.19 ms
+average response time:     36.77 ms
+25   percentile:             25.40 ms
+50   percentile:             34.00 ms
+75   percentile:             45.15 ms
+90   percentile:             56.40 ms
+95   percentile:             64.89 ms
+98   percentile:             78.08 ms
+99   percentile:             86.61 ms
+99.5 percentile:             96.80 ms
+99.6 percentile:             97.50 ms
+99.7 percentile:             99.05 ms
+99.8 percentile:            104.33 ms
+99.9 percentile:            124.22 ms
+actual query rate:        108.76 Q/s
+utilization:               99.98 %
+zero hit queries:              0
+zero hit percentage:        0.00 %
+http request status breakdown:
+       200 :     3263 

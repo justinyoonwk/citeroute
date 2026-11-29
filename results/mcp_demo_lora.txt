@@ -1,0 +1,10 @@
+LoRA's main idea is to freeze the pre-trained model weights and inject trainable rank decomposition matrices into each layer of the Transformer, which greatly reduces the number of trainable parameters for downstream tasks [1]. Compared with full fine-tuning of GPT-3 175B with Adam, it reportedly cuts trainable parameters by 10,000 times and GPU memory requirements by 3 times, while performing on par or better in model quality and adding no inference latency unlike adapters [1]. Later work describes LoRA as learning low-rank weight updates, which is the same basic mechanism [4][6]. Other variants, such as LoRA-FA, freeze the projection-down matrix A and train only the projection-up matrix B to reduce cost while remaining comparable to existing PEFT methods and full fine-tuning [5]. The abstracts do not give a fuller formal account beyond these points.
+
+References:
+[1] arXiv:2106.09685 (2021) LoRA: Low-Rank Adaptation of Large Language Models
+[4] arXiv:2505.21289 (2025) LoFT: Low-Rank Adaptation That Behaves Like Full Fine-Tuning
+[5] arXiv:2308.03303 (2023) LoRA-FA: Efficient and Effective Low Rank Representation Fine-tuning
+[6] arXiv:2510.23818 (2025) ScaLoRA: Optimally Scaled Low-Rank Adaptation for Efficient High-Rank Fine-Tuning
+
+verifier: citation recall 0.80, precision 0.80
+(config hybrid__haiku__on, est. cost $0.0015)

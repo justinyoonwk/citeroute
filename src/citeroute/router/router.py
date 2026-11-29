@@ -82,3 +82,16 @@ def rule_based(questions, cheap: int, strong: int) -> np.ndarray:
         hard = KW_COMPARE.search(q) or KW_RECENT.search(q) or KW_MULTI.search(q) or len(q.split()) > 22
         out.append(strong if hard else cheap)
     return np.array(out)
+
+
+class DeployRouter:
+    """Router trained on all grid queries, used by the API (/answer with config=None)."""
+
+    def __init__(self, router: Router, configs: list[str], p_star: float):
+        self.r, self.configs, self.p = router, configs, p_star
+
+    def choose(self, question: str) -> str:
+        from ..search.embed import embed_queries
+        e = embed_queries([question])
+        h = np.array([handcrafted(question)])
+        return self.configs[int(self.r.route(e, h, self.p)[0])]

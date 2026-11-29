@@ -23,7 +23,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from citeroute.router.router import Router, handcrafted, rule_based  # noqa: E402
+from citeroute.router.router import DeployRouter, Router, handcrafted, rule_based  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from run_grid import NLI_S_PER_CALL, gpu_seconds  # noqa: E402
@@ -151,17 +151,6 @@ def main():
     plot(cfg_table, summary, out / "pareto.png", a.bar)
     pickle.dump(DeployRouter(final, configs, p_star=0.8), open(out / "router.pkl", "wb"))
     print(json.dumps(summary["table"], indent=1))
-
-
-class DeployRouter:
-    def __init__(self, router, configs, p_star):
-        self.r, self.configs, self.p = router, configs, p_star
-
-    def choose(self, question: str) -> str:
-        from citeroute.search.embed import embed_queries
-        e = embed_queries([question])
-        h = np.array([handcrafted(question)])
-        return self.configs[int(self.r.route(e, h, self.p)[0])]
 
 
 def summarize(per_seed, configs, types, qids):

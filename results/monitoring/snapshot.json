@@ -1,0 +1,255 @@
+{
+ "search_status_counts": {
+  "200": 300
+ },
+ "bad_request_status": [
+  500,
+  500,
+  500
+ ],
+ "answers": [
+  {
+   "config_req": "hybrid__haiku__on",
+   "status": 200,
+   "s": 3.8,
+   "config": "hybrid__haiku__on",
+   "cost": 0.0016412,
+   "detail": null
+  },
+  {
+   "config_req": "rerank__haiku__on",
+   "status": 200,
+   "s": 1.1,
+   "config": "rerank__haiku__on",
+   "cost": 0.0014294999999999998,
+   "detail": null
+  },
+  {
+   "config_req": "hybrid__flash__off",
+   "status": 200,
+   "s": 0.1,
+   "config": "hybrid__flash__off",
+   "cost": 0.0024993999999999997,
+   "detail": null
+  },
+  {
+   "config_req": "bm25__haiku__off",
+   "status": 200,
+   "s": 0.0,
+   "config": "bm25__haiku__off",
+   "cost": 0.0011469,
+   "detail": null
+  },
+  {
+   "config_req": null,
+   "status": 200,
+   "s": 0.2,
+   "config": "hybrid__local__off",
+   "cost": 0.0,
+   "detail": null
+  },
+  {
+   "config_req": null,
+   "status": 200,
+   "s": 0.6,
+   "config": "rerank__local__off",
+   "cost": 0.0,
+   "detail": null
+  }
+ ],
+ "prometheus": {
+  "request_rate_by_endpoint_status": [
+   {
+    "labels": {
+     "endpoint": "search",
+     "status": "ok"
+    },
+    "value": "334.3758343958599"
+   },
+   {
+    "labels": {
+     "endpoint": "search",
+     "status": "error"
+    },
+    "value": "0"
+   },
+   {
+    "labels": {
+     "endpoint": "answer",
+     "status": "ok"
+    },
+    "value": "0"
+   }
+  ],
+  "search_p50_by_method_s": [
+   {
+    "labels": {
+     "method": "hybrid_rerank"
+    },
+    "value": "0.3360277156775347"
+   },
+   {
+    "labels": {
+     "method": "bm25"
+    },
+    "value": "0.03567957979181178"
+   },
+   {
+    "labels": {
+     "method": "hybrid_linear"
+    },
+    "value": "0.13947725318972953"
+   }
+  ],
+  "search_p95_by_method_s": [
+   {
+    "labels": {
+     "method": "hybrid_rerank"
+    },
+    "value": "0.49257821448434325"
+   },
+   {
+    "labels": {
+     "method": "bm25"
+    },
+    "value": "0.08614387905078018"
+   },
+   {
+    "labels": {
+     "method": "hybrid_linear"
+    },
+    "value": "0.23144488774153166"
+   }
+  ],
+  "stage_p95_s": [
+   {
+    "labels": {
+     "stage": "embed"
+    },
+    "value": "0.19740466258082753"
+   },
+   {
+    "labels": {
+     "stage": "vespa"
+    },
+    "value": "0.08940142018388238"
+   },
+   {
+    "labels": {
+     "stage": "rerank"
+    },
+    "value": "0.1999310732039092"
+   }
+  ],
+  "api_cost_usd_by_stage_model": [
+   {
+    "labels": {
+     "model": "gemini-2.5-flash-lite",
+     "stage": "verifier"
+    },
+    "value": "0.0007240999999999999"
+   },
+   {
+    "labels": {
+     "model": "claude-haiku-5-5",
+     "stage": "generate"
+    },
+    "value": "0.0042176"
+   },
+   {
+    "labels": {
+     "model": "gemini-2.5-flash",
+     "stage": "generate"
+    },
+    "value": "0.0024993999999999997"
+   },
+   {
+    "labels": {
+     "model": "local/qwen2.5-7b",
+     "stage": "generate"
+    },
+    "value": "0"
+   }
+  ],
+  "verifier_verdicts": [
+   {
+    "labels": {
+     "verdict": "supported"
+    },
+    "value": "9"
+   },
+   {
+    "labels": {
+     "verdict": "partially"
+    },
+    "value": "1"
+   },
+   {
+    "labels": {
+     "verdict": "uncited"
+    },
+    "value": "3"
+   },
+   {
+    "labels": {
+     "verdict": "unsupported"
+    },
+    "value": "1"
+   }
+  ],
+  "configs_served": [
+   {
+    "labels": {
+     "config": "hybrid__haiku__on"
+    },
+    "value": "1"
+   },
+   {
+    "labels": {
+     "config": "rerank__haiku__on"
+    },
+    "value": "1"
+   },
+   {
+    "labels": {
+     "config": "hybrid__flash__off"
+    },
+    "value": "1"
+   },
+   {
+    "labels": {
+     "config": "bm25__haiku__off"
+    },
+    "value": "1"
+   },
+   {
+    "labels": {
+     "config": "hybrid__local__off"
+    },
+    "value": "1"
+   },
+   {
+    "labels": {
+     "config": "rerank__local__off"
+    },
+    "value": "1"
+   }
+  ],
+  "vespa_docs": [
+   {
+    "labels": {
+     "__name__": "content_proton_documentdb_documents_active_last",
+     "clustername": "papers",
+     "documenttype": "paper",
+     "exported_instance": "searchnode",
+     "instance": "vespa:19092",
+     "job": "vespa",
+     "metrictype": "standard",
+     "vespa_service": "vespa_searchnode"
+    },
+    "value": "1135544"
+   }
+  ]
+ },
+ "failed_log_lines": 3
+}

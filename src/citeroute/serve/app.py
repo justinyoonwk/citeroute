@@ -109,7 +109,7 @@ def answer(req: AnswerReq, request: Request):
     from .. import llm
     from ..agent.agent import ResearchAgent
     from ..agent.verified import run_verified
-    LLMS = {"local": "local/qwen2.5-7b", "haiku": "claude-haiku-5-5", "flash": "gemini-2.5-flash"}
+    LLMS = {"local": "local/qwen2.5-7b", "haiku": "claude-haiku-5-5", "flash": "gemini-2.5-flash", "sonnet": "claude-sonnet-5-5"}
     RETR = {"bm25": "bm25", "hybrid": "hybrid_linear", "rerank": "hybrid_rerank"}
     t0 = time.perf_counter()
     try:
