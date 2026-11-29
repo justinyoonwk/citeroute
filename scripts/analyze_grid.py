@@ -50,7 +50,11 @@ def main():
                      "api_usd": round(st.mean(r["api_cost"] for r in rs), 5),
                      "gpu_s": round(st.mean(r["gpu_s2"] for r in rs), 2),
                      "total_usd": round(st.mean(r["api_cost"] + r["gpu_s2"] * GPU_USD_PER_H / 3600 for r in rs), 5),
-                     "latency_s_p50": round(st.median(r.get("wall_s", r["total_s"]) for r in rs), 1)}
+                     # latency only from rows whose LLM calls were all real (cache hits have ~0 latency);
+                     # measured with 12 concurrent workers, so it is indicative, not a serving SLO
+                     "latency_s_p50": (round(st.median(lat), 1) if (lat := [r.get("wall_s", r["total_s"]) for r in rs
+                                       if not any(c.get("cached") for c in r.get("calls", []))]) else None),
+                     "latency_n": len(lat)}
     loop = {}
     for cfg in g:
         if not cfg.endswith("__off") or cfg.replace("__off", "__on") not in g:
@@ -74,11 +78,11 @@ def main():
               open(ROOT / "results/grid_summary.json", "w"), indent=1)
     lines = [f"Queries: {len(common)} (all configs answered and judged). Judge: gpt-5-mini. Citation P/R: ALCE-style, cascade verifier.",
              f"total $ = API list price + GPU seconds x ${GPU_USD_PER_H}/h (RTX 3090 rental proxy).", "",
-             "| config | judge overall [95% CI] | pass@4 | cit. precision | cit. recall | API $/q | GPU s/q | total $/q | p50 latency s |",
+             "| config | judge overall [95% CI] | pass@4 | cit. precision | cit. recall | API $/q | GPU s/q | total $/q | p50 latency s (n uncached) |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for cfg, v in sorted(summ.items(), key=lambda kv: kv[1]["total_usd"]):
         lines.append(f"| {cfg} | {v['judge_overall']} [{v['judge_ci95'][0]}, {v['judge_ci95'][1]}] | {v['pass@4']} | {v['cit_precision']} | "
-                     f"{v['cit_recall']} | {v['api_usd']:.5f} | {v['gpu_s']} | {v['total_usd']:.5f} | {v['latency_s_p50']} |")
+                     f"{v['cit_recall']} | {v['api_usd']:.5f} | {v['gpu_s']} | {v['total_usd']:.5f} | {v['latency_s_p50']} ({v['latency_n']}) |")
     (ROOT / "results/tables").mkdir(parents=True, exist_ok=True)
     (ROOT / "results/tables/grid.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     l2 = ["| retrieval / llm | judge off -> on (p) | completeness off -> on | cit. precision off -> on (p) | cit. recall off -> on (p) | sentences off -> on | extra API $/q | regenerated | verifier LLM share |",
@@ -95,5 +99,41 @@ def main():
     print("\n".join(l2))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--strategy" not in sys.argv:
     main()
+
+
+def strategy_table():
+    """Phase 3: verifier-loop strategy ablation (delete vs research) on the same (retrieval, llm)."""
+    g = load()
+    rows = []
+    for f in sorted((ROOT / "runs/grid_delete").glob("*.jsonl")):
+        base = f.stem.replace("__on-delete", "")
+        dele = {}
+        for line in open(f, encoding="utf-8"):
+            r = json.loads(line)
+            if not r.get("error") and r.get("judge") and r["judge"].get("overall") is not None:
+                dele[r["qid"]] = r
+        off, res = g.get(base + "__off", {}), g.get(base + "__on", {})
+        qs = sorted(set(dele) & set(off) & set(res))
+        if not qs:
+            continue
+        for name, src in (("off", off), ("delete", dele), ("research", res)):
+            rows.append({"config": base, "strategy": name, "n": len(qs),
+                         "judge": round(st.mean(src[q]["judge"]["overall"] for q in qs), 3),
+                         "completeness": round(st.mean(src[q]["judge"]["completeness"] for q in qs), 3),
+                         "cit_precision": round(st.mean(src[q]["check"]["citation_precision"] for q in qs), 3),
+                         "cit_recall": round(st.mean(src[q]["check"]["citation_recall"] for q in qs), 3),
+                         "sentences": round(st.mean(src[q]["check"]["n_sentences"] for q in qs), 2),
+                         "api_usd": round(st.mean(src[q]["api_cost"] for q in qs), 5)})
+    lines = ["| config | strategy | n | judge | completeness | cit. precision | cit. recall | sentences | API $/q |",
+             "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += [f"| {r['config']} | {r['strategy']} | {r['n']} | {r['judge']} | {r['completeness']} | {r['cit_precision']} | "
+              f"{r['cit_recall']} | {r['sentences']} | {r['api_usd']:.5f} |" for r in rows]
+    (ROOT / "results/tables/verifier_strategy.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    json.dump(rows, open(ROOT / "results/verifier/strategy_ablation.json", "w"), indent=1)
+    print("\n".join(lines))
+
+
+if __name__ == "__main__" and "--strategy" in sys.argv:
+    strategy_table()

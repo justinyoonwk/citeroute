@@ -50,10 +50,10 @@ def load_grid(gpu_price_s):
     return rows, configs, sorted(qids)
 
 
-def evaluate_choice(choice, Q, C, CP, bar):
-    q = Q[np.arange(len(choice)), choice]
-    return {"quality": float(q.mean()), "pass": float((q >= bar).mean()), "cost": float(C[np.arange(len(choice)), choice].mean()),
-            "cit_precision": float(np.nanmean(CP[np.arange(len(choice)), choice]))}
+def evaluate_choice(choice, Q, C, CP, PS):
+    i = np.arange(len(choice))
+    return {"quality": float(Q[i, choice].mean()), "pass": float(PS[i, choice].mean()), "cost": float(C[i, choice].mean()),
+            "cit_precision": float(np.nanmean(CP[i, choice]))}
 
 
 def main():
@@ -61,6 +61,9 @@ def main():
     ap.add_argument("--bar", type=float, default=4.0)
     ap.add_argument("--gpu-usd-per-hour", type=float, default=0.30)
     ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--trust-cp", type=float, default=None,
+                    help="also require ALCE citation precision >= this for a pass (verifier-measured)")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     rows, configs, qids = load_grid(a.gpu_usd_per_hour / 3600)
     print(f"{len(qids)} queries with all {len(configs)} configs: {configs}")
@@ -68,6 +71,9 @@ def main():
     C = np.array([[rows[q][c]["cost"] for c in configs] for q in qids])
     API = np.array([[rows[q][c]["api"] for c in configs] for q in qids])
     CP = np.array([[rows[q][c]["cp"] if rows[q][c]["cp"] is not None else np.nan for c in configs] for q in qids])
+    PS = Q >= a.bar
+    if a.trust_cp is not None:
+        PS = PS & (np.nan_to_num(CP, nan=0.0) >= a.trust_cp)
     questions = [rows[q]["question"] for q in qids]
     types = [rows[q]["type"] for q in qids]
     from citeroute.search.embed import embed_queries
@@ -75,7 +81,7 @@ def main():
     H = np.array([handcrafted(x) for x in questions])
 
     # per-config table (all queries)
-    cfg_table = {c: {"quality": float(Q[:, j].mean()), "pass": float((Q[:, j] >= a.bar).mean()), "cost": float(C[:, j].mean()),
+    cfg_table = {c: {"quality": float(Q[:, j].mean()), "pass": float(PS[:, j].mean()), "cost": float(C[:, j].mean()),
                      "api_cost": float(API[:, j].mean()), "cit_precision": float(np.nanmean(CP[:, j]))}
                  for j, c in enumerate(configs)}
 
@@ -96,49 +102,51 @@ def main():
     for seed, tr, te in splits():
         tr, te = np.array(tr), np.array(te)
         res = {"seed": seed, "n_train": len(tr), "n_test": len(te), "router": [], "baselines": {}}
-        rt = Router(configs, a.bar, seed=seed).fit(E[tr], H[tr], Q[tr], C[tr])
+        rt = Router(configs, 0.5, seed=seed).fit(E[tr], H[tr], PS[tr].astype(float), C[tr])
         for p in P_GRID:
             ch = rt.route(E[te], H[te], p)
-            res["router"].append({"p_star": p, **evaluate_choice(ch, Q[te], C[te], CP[te], a.bar),
+            res["router"].append({"p_star": p, **evaluate_choice(ch, Q[te], C[te], CP[te], PS[te]),
                                   "config_share": {configs[j]: float((ch == j).mean()) for j in set(ch.tolist())}})
         mq = Q[tr].mean(0)
         mc = C[tr].mean(0)
         best = int(np.argmax(mq))
         cheapest = int(np.argmin(mc))
         priciest = int(np.argmax(mc))
-        passr = (Q[tr] >= a.bar).mean(0)
+        passr = PS[tr].mean(0)
+        best_pass = int(np.argmax(passr + 1e-6 * mq))
         ok = [j for j in np.argsort(mc) if passr[j] >= 0.8]
         cheap_ok = int(ok[0]) if ok else best
         n = len(te)
-        res["baselines"]["always_best_quality(" + configs[best] + ")"] = evaluate_choice(np.full(n, best), Q[te], C[te], CP[te], a.bar)
-        res["baselines"]["always_most_expensive(" + configs[priciest] + ")"] = evaluate_choice(np.full(n, priciest), Q[te], C[te], CP[te], a.bar)
-        res["baselines"]["always_cheapest(" + configs[cheapest] + ")"] = evaluate_choice(np.full(n, cheapest), Q[te], C[te], CP[te], a.bar)
+        res["baselines"]["always_best_quality(" + configs[best] + ")"] = evaluate_choice(np.full(n, best), Q[te], C[te], CP[te], PS[te])
+        res["baselines"]["always_most_expensive(" + configs[priciest] + ")"] = evaluate_choice(np.full(n, priciest), Q[te], C[te], CP[te], PS[te])
+        res["baselines"]["always_cheapest(" + configs[cheapest] + ")"] = evaluate_choice(np.full(n, cheapest), Q[te], C[te], CP[te], PS[te])
         rng = np.random.default_rng(seed)
-        rnd = [evaluate_choice(rng.integers(0, len(configs), n), Q[te], C[te], CP[te], a.bar) for _ in range(200)]
+        rnd = [evaluate_choice(rng.integers(0, len(configs), n), Q[te], C[te], CP[te], PS[te]) for _ in range(200)]
         res["baselines"]["random"] = {k: float(np.mean([r[k] for r in rnd])) for k in rnd[0]}
-        res["baselines"][f"rule(cheap={configs[cheap_ok]},strong={configs[best]})"] = evaluate_choice(
-            rule_based([questions[i] for i in te], cheap_ok, best), Q[te], C[te], CP[te], a.bar)
+        res["baselines"]["always_best_pass(" + configs[best_pass] + ")"] = evaluate_choice(np.full(n, best_pass), Q[te], C[te], CP[te], PS[te])
+        res["baselines"][f"rule(cheap={configs[cheap_ok]},strong={configs[best_pass]})"] = evaluate_choice(
+            rule_based([questions[i] for i in te], cheap_ok, best_pass), Q[te], C[te], CP[te], PS[te])
         orc = []
         for i in te:
-            passing = [j for j in np.argsort(C[i]) if Q[i, j] >= a.bar]
+            passing = [j for j in np.argsort(C[i]) if PS[i, j]]
             orc.append(passing[0] if passing else int(np.argmax(Q[i])))
-        res["baselines"]["oracle"] = evaluate_choice(np.array(orc), Q[te], C[te], CP[te], a.bar)
+        res["baselines"]["oracle"] = evaluate_choice(np.array(orc), Q[te], C[te], CP[te], PS[te])
         # failure analysis at p*=0.8: test queries where the router's pick fails the bar but some config passes
         ch = rt.route(E[te], H[te], 0.8)
         fails = []
         for k, i in enumerate(te):
-            if Q[i, ch[k]] < a.bar and (Q[i] >= a.bar).any():
+            if not PS[i, ch[k]] and PS[i].any():
                 fails.append({"qid": qids[i], "type": types[i], "picked": configs[ch[k]], "q": float(Q[i, ch[k]]),
-                              "passing_cheapest": configs[[j for j in np.argsort(C[i]) if Q[i, j] >= a.bar][0]]})
+                              "passing_cheapest": configs[[j for j in np.argsort(C[i]) if PS[i, j]][0]]})
         res["failures_p0.8"] = fails
         per_seed.append(res)
         if seed == 0:
-            final = Router(configs, a.bar, seed=0).fit(E, H, Q, C)  # deployable router trained on all queries
+            final = Router(configs, 0.5, seed=0).fit(E, H, PS.astype(float), C)  # deployable router trained on all queries
 
-    out = ROOT / "results/router"
+    out = ROOT / ("results/router" + a.tag)
     out.mkdir(parents=True, exist_ok=True)
     summary = summarize(per_seed, configs, types, qids)
-    json.dump({"configs": cfg_table, "bar": a.bar, "gpu_usd_per_hour": a.gpu_usd_per_hour, "n_queries": len(qids),
+    json.dump({"configs": cfg_table, "bar": a.bar, "trust_cp": a.trust_cp, "gpu_usd_per_hour": a.gpu_usd_per_hour, "n_queries": len(qids),
                "per_seed": per_seed, "summary": summary}, open(out / "router_results.json", "w"), indent=1)
     plot(cfg_table, summary, out / "pareto.png", a.bar)
     pickle.dump(DeployRouter(final, configs, p_star=0.8), open(out / "router.pkl", "wb"))
@@ -200,7 +208,7 @@ def plot(cfg_table, summary, path, bar):
             lo = [v["quality_ci95"][0] for _, v in rt]
             hi = [v["quality_ci95"][1] for _, v in rt]
             a.fill_between(xs, lo, hi, color="C0", alpha=0.15)
-        for i, nm in enumerate(("always_best_quality", "always_most_expensive", "always_cheapest", "random", "rule", "oracle")):
+        for i, nm in enumerate(("always_best_quality", "always_best_pass", "always_most_expensive", "always_cheapest", "random", "rule", "oracle")):
             if nm in summary["table"]:
                 v = summary["table"][nm]
                 a.scatter(v["cost"] * 1000, v[metric], marker="*" if nm == "oracle" else "s", s=60, color=f"C{i + 1}", label=nm)

@@ -58,3 +58,42 @@ def retrieval_table():
 if __name__ == "__main__":
     T.mkdir(parents=True, exist_ok=True)
     retrieval_table()
+
+
+ALLOC = {"p0": 0.0, "p2": 8.0, "p3": 5.0, "p4": 11.0, "p5": 3.0}
+PHASE_NAME = {"p0": "P0 API probes", "p2": "P2 agent + judges", "p3": "P3 verifier", "p4": "P4 router grid",
+              "p5": "P5 interleaving A/B", "serve": "P5/P6 serving demo calls"}
+
+
+def cost_table():
+    import collections
+    log = ROOT / "logs/cost.jsonl"
+    if not log.exists():
+        return
+    ph = collections.defaultdict(lambda: [0.0, 0, 0])
+    mdl = collections.defaultdict(lambda: [0.0, 0, 0, 0])
+    for line in open(log, encoding="utf-8"):
+        r = json.loads(line)
+        p = r.get("tag", "misc").split(".")[0]
+        if r.get("cached"):
+            ph[p][2] += 1
+            continue
+        ph[p][0] += r["cost_usd"]; ph[p][1] += 1
+        m = mdl[r["model"]]
+        m[0] += r["cost_usd"]; m[1] += 1; m[2] += r["input_tokens"]; m[3] += r["output_tokens"]
+    total = sum(v[0] for v in ph.values())
+    lines = ["| phase | API cost (USD) | allocation | paid calls | cache hits |", "|---|---:|---:|---:|---:|"]
+    for p in sorted(ph):
+        lines.append(f"| {PHASE_NAME.get(p, p)} | {ph[p][0]:.2f} | {ALLOC.get(p, '-')} | {ph[p][1]} | {ph[p][2]} |")
+    lines.append(f"| **total** | **{total:.2f}** | 30 (budget) | {sum(v[1] for v in ph.values())} | {sum(v[2] for v in ph.values())} |")
+    lines += ["", "| model | API cost (USD) | paid calls | input tokens | output tokens |", "|---|---:|---:|---:|---:|"]
+    for m, v in sorted(mdl.items(), key=lambda kv: -kv[1][0]):
+        lines.append(f"| {m} | {v[0]:.3f} | {v[1]} | {v[2]:,} | {v[3]:,} |")
+    lines += ["", "Cost = logged tokens x Letsur list price (config/prices_letsur.json); local vLLM calls are $0. "
+              "Cache hits cost nothing and are counted separately."]
+    (T / "cost.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    cost_table()
