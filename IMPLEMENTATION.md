@@ -2,7 +2,6 @@
 
 이 문서는 시스템을 어떻게 만들었는지, 무엇이 안 됐는지, 각 변경을 왜 했는지 기록합니다.
 
-- 짧은 결정 항목은 `DECISIONS.md`에 있고, 여기서는 그 배경을 설명합니다.
 - 모든 수치의 출처는 `results/`에 있는 파일입니다.
 - 아키텍처부터 결과까지 전체 흐름은 `docs/REPORT.md`에 정리했습니다.
 
@@ -184,7 +183,7 @@ verifier-on grid 결과가 이상해 보였기 때문에 발견할 수 있었습
 4. **vLLM의 GPU 예약이 Windows commit 메모리를 차지했습니다.**
    - pagefile이 32GB까지 커지고, 디스크 여유가 1GB까지 떨어지는 일이 두 번 있었습니다.
    - grid 순서를 바꿔, vLLM을 끈 채 API 모델을 먼저 돌리고 로컬 모델을 마지막에 돌렸습니다.
-   - 실행을 살리기 위해 재생성 가능한 프로젝트 파일을 지웠습니다. 지운 파일은 DECISIONS.md에 모두 기록했습니다.
+   - 실행을 살리기 위해 재생성 가능한 프로젝트 파일을 지웠습니다. 지운 파일은 처리를 마친 arXiv 원본 parquet, LitSearch corpus 원본 parquet, 쓰지 않는 HF 모델 3개, `data/emb/arxiv.npy`, `data/processed/docs_arxiv.jsonl`이며, 모두 스크립트로 다시 만들 수 있습니다.
 
 ### 결과와 해석
 

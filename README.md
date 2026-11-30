@@ -10,7 +10,7 @@ CiteRoute는 학술 논문 검색, citation 검증 답변, 비용 기반 라우�
 
 아래 수치는 모두 `scripts/`의 스크립트가 만들었고 `results/`에 저장되어 있습니다.
 
-- 실패한 시도와 바꾼 이유는 `IMPLEMENTATION.md`와 `DECISIONS.md`에 있습니다.
+- 실패한 시도와 바꾼 이유는 `IMPLEMENTATION.md`에 있습니다.
 - 아키텍처, 시행착오, 결과를 하나로 묶은 상세 문서는 [`docs/REPORT.md`](docs/REPORT.md)입니다.
 - 사람이 검증하지 않은 수치는 본문에 그렇게 표시했습니다.
 
@@ -277,7 +277,7 @@ claude mcp add citeroute -- <repo>/.venv/Scripts/python -m citeroute.mcp.server 
 ## 재현
 
 ```
-uv venv --python 3.11 .venv && uv pip install -e . torch sentence-transformers ... (docs/api.md, PLAN.md 참고)
+uv venv --python 3.11 .venv && uv pip install -e . torch sentence-transformers ... (docs/api.md 참고)
 python scripts/download_data.py && python -m citeroute.data.prepare litsearch scidocs scifact arxiv
 docker compose up -d vespa && (vespa/app 배포)            # vespa/app을 zip으로 묶어 :19071 prepareandactivate에 POST
 for s in litsearch scidocs scifact arxiv; do python -m citeroute.search.embed $s; python -m citeroute.search.feed $s; done

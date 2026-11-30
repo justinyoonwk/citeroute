@@ -4,5 +4,5 @@
   "reranker": "BAAI/bge-reranker-v2-m3",
   "rerank_base": "hybrid_linear",
   "rerank_n": 20,
-  "chosen_on": "LitSearch dev (179 q) + SciFact dev (400 q); see results/retrieval/*_dev_tune*.json and DECISIONS.md"
+  "chosen_on": "LitSearch dev (179 q) + SciFact dev (400 q); see results/retrieval/*_dev_tune*.json"
 }

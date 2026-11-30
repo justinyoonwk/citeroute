@@ -13,7 +13,7 @@
 
 OpenAlex와 S2ORC는 쓰지 않았습니다. arXiv cs.* 초록과 벤치마크 corpus 세 개로 충분해 추가 corpus가 필요 없었습니다.
 
-참고로 디스크 부족 때문에 arXiv 원본 parquet, LitSearch corpus parquet, 처리된 `docs_arxiv.jsonl`은 나중에 지웠습니다(DECISIONS.md). `scripts/download_data.py`와 `python -m citeroute.data.prepare`로 다시 만들 수 있습니다.
+참고로 디스크 부족 때문에 arXiv 원본 parquet, LitSearch corpus parquet, 처리된 `docs_arxiv.jsonl`은 나중에 지웠습니다. `scripts/download_data.py`와 `python -m citeroute.data.prepare`로 다시 만들 수 있습니다.
 
 ## 이 프로젝트에서 구현한 ALCE citation 지표
 

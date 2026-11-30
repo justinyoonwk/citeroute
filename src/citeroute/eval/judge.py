@@ -2,7 +2,7 @@
 
 The judge sees the question, the numbered abstracts the agent was given, and the answer, and scores
 1-5 on four criteria plus an overall score. The judge never sees which system produced the answer.
-Judge models are from a different family than every generator (see DECISIONS.md).
+Judge models are from a different family than every generator.
 """
 from __future__ import annotations
 
