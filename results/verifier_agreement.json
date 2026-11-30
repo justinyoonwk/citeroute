@@ -1,10 +1,5 @@
 {
- "n_items": 80,
- "n_human_labeled": 0,
- "interim_nli_vs_llm": {
-  "kappa_3way": 0.482,
-  "agree_binary": 0.787
- },
+ "n_pairs": 80,
  "label_dist": {
   "nli": {
    "supported": 52,
@@ -22,5 +17,17 @@
    "unsupported": 30
   }
  },
- "status": "NO HUMAN LABELS YET: only NLI-vs-LLM agreement (interim)"
+ "nli_vs_llm": {
+  "kappa_3way": 0.482,
+  "agree_binary_supported": 0.787
+ },
+ "nli_vs_cascade": {
+  "kappa_3way": 0.675,
+  "agree_binary_supported": 0.875
+ },
+ "llm_vs_cascade": {
+  "kappa_3way": 0.789,
+  "agree_binary_supported": 0.912
+ },
+ "note": "no human labels; verifier-vs-verifier agreement only"
 }

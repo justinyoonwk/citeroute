@@ -76,16 +76,16 @@ def main():
         loop[cfg.replace("__off", "")] = d
     json.dump({"configs": summ, "verifier_loop": loop, "n_common_queries": len(common), "gpu_usd_per_hour": GPU_USD_PER_H},
               open(ROOT / "results/grid_summary.json", "w"), indent=1)
-    lines = [f"Queries: {len(common)} (all configs answered and judged). Judge: gpt-5-mini. Citation P/R: ALCE-style, cascade verifier.",
-             f"total $ = API list price + GPU seconds x ${GPU_USD_PER_H}/h (RTX 3090 rental proxy).", "",
-             "| config | judge overall [95% CI] | pass@4 | cit. precision | cit. recall | API $/q | GPU s/q | total $/q | p50 latency s (n uncached) |",
+    lines = [f"질의 {len(common)}개 (모든 조합이 답하고 채점된 질의). judge: gpt-5-mini. citation P/R: ALCE 방식, cascade verifier로 측정.",
+             f"총 $ = API 공시 가격 + GPU 초 × ${GPU_USD_PER_H}/h (RTX 3090 대여가 기준).", "",
+             "| 조합 | judge overall [95% CI] | 통과율(>=4) | citation precision | citation recall | API $/질의 | GPU 초/질의 | 총 $/질의 | p50 지연 초 (캐시 없는 행 수) |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for cfg, v in sorted(summ.items(), key=lambda kv: kv[1]["total_usd"]):
         lines.append(f"| {cfg} | {v['judge_overall']} [{v['judge_ci95'][0]}, {v['judge_ci95'][1]}] | {v['pass@4']} | {v['cit_precision']} | "
                      f"{v['cit_recall']} | {v['api_usd']:.5f} | {v['gpu_s']} | {v['total_usd']:.5f} | {v['latency_s_p50']} ({v['latency_n']}) |")
     (ROOT / "results/tables").mkdir(parents=True, exist_ok=True)
     (ROOT / "results/tables/grid.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    l2 = ["| retrieval / llm | judge off -> on (p) | completeness off -> on | cit. precision off -> on (p) | cit. recall off -> on (p) | sentences off -> on | extra API $/q | regenerated | verifier LLM share |",
+    l2 = ["| 검색 / LLM | judge off -> on (p) | completeness off -> on | citation precision off -> on (p) | citation recall off -> on (p) | 문장 수 off -> on | 추가 API $/질의 | 재생성 비율 | verifier LLM 호출 비율 |",
           "|---|---|---|---|---|---|---:|---:|---:|"]
     for k, d in sorted(loop.items()):
         l2.append(f"| {k} | {d['judge_overall']['off']} -> {d['judge_overall']['on']} ({d['judge_overall']['p']}) | "
@@ -126,7 +126,7 @@ def strategy_table():
                          "cit_recall": round(st.mean(src[q]["check"]["citation_recall"] for q in qs), 3),
                          "sentences": round(st.mean(src[q]["check"]["n_sentences"] for q in qs), 2),
                          "api_usd": round(st.mean(src[q]["api_cost"] for q in qs), 5)})
-    lines = ["| config | strategy | n | judge | completeness | cit. precision | cit. recall | sentences | API $/q |",
+    lines = ["| 조합 | 전략 | n | judge | completeness | citation precision | citation recall | 문장 수 | API $/질의 |",
              "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     lines += [f"| {r['config']} | {r['strategy']} | {r['n']} | {r['judge']} | {r['completeness']} | {r['cit_precision']} | "
               f"{r['cit_recall']} | {r['sentences']} | {r['api_usd']:.5f} |" for r in rows]

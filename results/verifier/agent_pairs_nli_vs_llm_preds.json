@@ -1,0 +1,642 @@
+{
+ "1c7243e040": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9993124008178711,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq28"
+ },
+ "0e73fcd872": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.0031871155370026827,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0512"
+ },
+ "ac468794fe": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.03546122834086418,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0371"
+ },
+ "27c7cd176e": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.6798924803733826,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0371"
+ },
+ "1562284af2": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.00024339239462278783,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0161"
+ },
+ "0126684904": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9995943903923035,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0338"
+ },
+ "7796e77753": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.0041155945509672165,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0041"
+ },
+ "951f08e8ff": {
+  "nli": "supported",
+  "llm": "partially",
+  "cascade": "supported",
+  "p_entail": 0.9987537860870361,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq39"
+ },
+ "66dca8da29": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.015653766691684723,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0155"
+ },
+ "8cd276dbce": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.7153759002685547,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq20"
+ },
+ "e3c5b5e80e": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.5702415704727173,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq32"
+ },
+ "bde634da4c": {
+  "nli": "unsupported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.04149278625845909,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq35"
+ },
+ "e5116e4221": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9992546439170837,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq17"
+ },
+ "fd68e00bca": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9993864297866821,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq29"
+ },
+ "8c0d4ae00e": {
+  "nli": "partially",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.37607887387275696,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0519"
+ },
+ "3b40462e9c": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.00017569641931913793,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0037"
+ },
+ "8e17e9fd81": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.06165577098727226,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq35"
+ },
+ "1279bd20d1": {
+  "nli": "supported",
+  "llm": "partially",
+  "cascade": "supported",
+  "p_entail": 0.9972389936447144,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0275"
+ },
+ "6b2e80c159": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9991692304611206,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0512"
+ },
+ "b3992d6318": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9994828701019287,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq17"
+ },
+ "c1e7ad424c": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.0047558629885315895,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0094"
+ },
+ "2cddf6470a": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9984498023986816,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq14"
+ },
+ "92411a05c9": {
+  "nli": "unsupported",
+  "llm": "partially",
+  "cascade": "unsupported",
+  "p_entail": 0.0008506959420628846,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq01"
+ },
+ "633107f4ca": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.00013262253196444362,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq17"
+ },
+ "cc7d18ad8c": {
+  "nli": "unsupported",
+  "llm": "partially",
+  "cascade": "unsupported",
+  "p_entail": 0.002178143011406064,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq04"
+ },
+ "7f092cd30a": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9787417054176331,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq22"
+ },
+ "d20ea3d9d3": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.001967247575521469,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0094"
+ },
+ "213f6f81ac": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9993900060653687,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0142"
+ },
+ "2476c738ac": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9993166923522949,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq37"
+ },
+ "08c112a23e": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9995112419128418,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq09"
+ },
+ "df706b9ac1": {
+  "nli": "unsupported",
+  "llm": "partially",
+  "cascade": "partially",
+  "p_entail": 0.09346409142017365,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0161"
+ },
+ "745709be4b": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9933596253395081,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0423"
+ },
+ "abff331be1": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9994809031486511,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq20"
+ },
+ "998998ab39": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9996165037155151,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq34"
+ },
+ "3bff6b4da0": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.998071014881134,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq13"
+ },
+ "0350e9dd2d": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.999350368976593,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq44"
+ },
+ "6e0a8297f9": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.006409905385226011,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0418"
+ },
+ "986492c4a7": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.0007701880531385541,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq15"
+ },
+ "45ed8ebba6": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9997044205665588,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0538"
+ },
+ "86ebb7fc99": {
+  "nli": "partially",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.24837732315063477,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0161"
+ },
+ "d09d631a7c": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9991580247879028,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0371"
+ },
+ "ccd4e0cfa1": {
+  "nli": "supported",
+  "llm": "partially",
+  "cascade": "supported",
+  "p_entail": 0.993800938129425,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0159"
+ },
+ "c812743080": {
+  "nli": "unsupported",
+  "llm": "supported",
+  "cascade": "unsupported",
+  "p_entail": 0.0016023428179323673,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq04"
+ },
+ "56e14d486f": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.998978853225708,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq32"
+ },
+ "04639c04cb": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9990841150283813,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq42"
+ },
+ "0bb5cb3a25": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.9840793013572693,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq11"
+ },
+ "e578171ca3": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.0011943770805373788,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0547"
+ },
+ "5136c77b4e": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.9696402549743652,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq41"
+ },
+ "8fbffb2dd5": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.6802087426185608,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq30"
+ },
+ "31fac2a3d2": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9964159727096558,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0001"
+ },
+ "328027e5e4": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9496787190437317,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq11"
+ },
+ "9883844e19": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9993994235992432,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq45"
+ },
+ "ff28180276": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.5091885924339294,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq08"
+ },
+ "ac2349cdcc": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.006508194841444492,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0495"
+ },
+ "cf3b6aa096": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.6671755313873291,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq38"
+ },
+ "23ff7bc97a": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.5185376405715942,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq25"
+ },
+ "1f754c4d11": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9906497597694397,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq21"
+ },
+ "973d0c8698": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.014430254697799683,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0595"
+ },
+ "2e556125e4": {
+  "nli": "partially",
+  "llm": "partially",
+  "cascade": "partially",
+  "p_entail": 0.3416208326816559,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq34"
+ },
+ "c17a1d076a": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.999504804611206,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0404"
+ },
+ "17ece6958b": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9774274826049805,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq37"
+ },
+ "7e153bf99f": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.11937718838453293,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0289"
+ },
+ "5d44297be5": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9989694356918335,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0161"
+ },
+ "2a4e4f5d02": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9992049336433411,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq09"
+ },
+ "97582ef701": {
+  "nli": "unsupported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.07493190467357635,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0288"
+ },
+ "ac8144aa10": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9988071918487549,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0289"
+ },
+ "3f8dc7b192": {
+  "nli": "partially",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.15179091691970825,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq34"
+ },
+ "fccfdb61ac": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.6637858748435974,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0029"
+ },
+ "2faa218b7a": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9992220401763916,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq32"
+ },
+ "55bf9c9323": {
+  "nli": "partially",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.2415105104446411,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0338"
+ },
+ "a625e8de59": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.998314619064331,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0275"
+ },
+ "a48bbf8588": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9992313385009766,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0445"
+ },
+ "27cd06cf05": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9995766282081604,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0063"
+ },
+ "9f99c38d17": {
+  "nli": "supported",
+  "llm": "partially",
+  "cascade": "supported",
+  "p_entail": 0.9972301125526428,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq40"
+ },
+ "b8828db6ce": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9972564578056335,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq04"
+ },
+ "e572578d14": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "unsupported",
+  "p_entail": 0.7633674740791321,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "ls0340"
+ },
+ "4b935123f2": {
+  "nli": "supported",
+  "llm": "unsupported",
+  "cascade": "supported",
+  "p_entail": 0.9965953230857849,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq05"
+ },
+ "6144fe812f": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9995473027229309,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "rq20"
+ },
+ "4d4c90dbe3": {
+  "nli": "unsupported",
+  "llm": "supported",
+  "cascade": "unsupported",
+  "p_entail": 0.0013583010295405984,
+  "config": "hybrid_linear__claude-haiku-5-5",
+  "qid": "ls0404"
+ },
+ "2f46ab0b3c": {
+  "nli": "supported",
+  "llm": "supported",
+  "cascade": "supported",
+  "p_entail": 0.9991133809089661,
+  "config": "hybrid_linear__local_qwen2.5-7b",
+  "qid": "rq04"
+ }
+}

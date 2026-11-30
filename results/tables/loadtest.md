@@ -1,6 +1,6 @@
-Engine level (vespa-fbench inside the Vespa container, BM25 on 1.04M arXiv docs, top 10, closed loop, 30 s per step):
+엔진 수준 (Vespa 컨테이너 안의 vespa-fbench, arXiv 104만 문서 대상 BM25, 상위 10개, closed loop, 단계당 30초):
 
-| clients | QPS | p50 ms | p95 ms | p99 ms | failed |
+| 클라이언트 | QPS | p50 ms | p95 ms | p99 ms | 실패 |
 |---:|---:|---:|---:|---:|---:|
 | 1 | 27.9 | 33.5 | 61.24 | 78.76 | 0 |
 | 4 | 108.76 | 34.0 | 64.89 | 86.61 | 0 |
@@ -8,9 +8,9 @@ Engine level (vespa-fbench inside the Vespa container, BM25 on 1.04M arXiv docs,
 | 32 | 291.41 | 100.4 | 199.93 | 259.28 | 0 |
 | 64 | 268.17 | 217.9 | 428.22 | 521.01 | 0 |
 
-API level (FastAPI /search, one uvicorn worker, open-loop target QPS, 30 s per step; mean stage times from the server):
+API 수준 (FastAPI /search, uvicorn worker 1개, open-loop 목표 QPS, 단계당 30초, 단계별 시간은 서버가 잰 평균):
 
-| method | target QPS | achieved QPS | p50 ms | p95 ms | p99 ms | errors | embed ms | vespa ms | rerank ms |
+| 방법 | 목표 QPS | 달성 QPS | p50 ms | p95 ms | p99 ms | 오류율 | 임베딩 ms | vespa ms | rerank ms |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | bm25 | 5.0 | 5.03 | 38.0 | 66.4 | 78.1 | 0.0% | 0.0 | 38.36 | 0.0 |
 | bm25 | 10.0 | 9.99 | 35.9 | 66.7 | 85.4 | 0.0% | 0.0 | 37.13 | 0.0 |

@@ -73,15 +73,15 @@ def main():
             res[name]["judge2_all"] = summarize(rows, "judge2")
     (ROOT / "results/agent").mkdir(parents=True, exist_ok=True)
     json.dump(res, open(ROOT / "results/agent/summary.json", "w"), indent=1)
-    lines = ["| config | n | judge overall [95% CI] | pass@4 | grounded | citation | complete | lit gold in passages | lit gold cited | API $/query | p50 latency s |",
+    lines = ["| 조합 | n | judge overall [95% CI] | 통과율(>=4) | groundedness | citation | completeness | LitSearch 정답 검색률 | LitSearch 정답 인용률 | API $/질의 | p50 지연(초) |",
              "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for name, d in res.items():
         a = d["all"]
         lines.append(f"| {name} | {a['n']} | {a['overall']} [{a['overall_ci95'][0]}, {a['overall_ci95'][1]}] | {a['pass_rate>=4']} | "
                      f"{a['groundedness']} | {a['citation_quality']} | {a['completeness']} | {a.get('lit_gold_in_passages')} | "
                      f"{a.get('lit_gold_cited')} | {a['api_cost_per_query']:.5f} | {a['latency_s_p50']} |")
-    lines += ["", "By question type (judge overall, primary judge):", "",
-              "| config | lookup | comparison | recent | multihop |", "|---|---:|---:|---:|---:|"]
+    lines += ["", "질문 유형별 judge overall (주 judge):", "",
+              "| 조합 | lookup | comparison | recent | multihop |", "|---|---:|---:|---:|---:|"]
     for name, d in res.items():
         lines.append(f"| {name} | " + " | ".join(str(d.get(t, {}).get("overall")) for t in ("lookup", "comparison", "recent", "multihop")) + " |")
     (ROOT / "results/tables").mkdir(parents=True, exist_ok=True)

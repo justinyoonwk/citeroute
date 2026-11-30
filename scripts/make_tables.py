@@ -27,8 +27,8 @@ def retrieval_table():
             if (ROOT / f"results/retrieval/{b}_test.json").exists()}
     if not data:
         return
-    lines = ["| method | " + " | ".join(f"{b} nDCG@10 | {b} R@100 | {b} MRR@10" for b in data) +
-             " | p50 ms | p95 ms | GPU per query | API cost |",
+    lines = ["| 방법 | " + " | ".join(f"{b} nDCG@10 | {b} R@100 | {b} MRR@10" for b in data) +
+             " | p50 ms | p95 ms | 질의당 GPU | API 비용 |",
              "|---|" + "---:|" * (3 * len(data) + 4)]
     for m in METHOD_ORDER:
         if not any(m in d["results"] for d in data.values()):
@@ -45,12 +45,12 @@ def retrieval_table():
             p50s.append(r["p50_ms"]); p95s.append(r["p95_ms"])
         # latency reported from LitSearch test (the largest-text benchmark), others in the JSON
         lat = data.get("litsearch", next(iter(data.values())))["results"].get(m, {})
-        gpu = "embed + rerank" if m == "hybrid_rerank" else ("none" if "bm25" in m else "embed")
+        gpu = "임베딩 + rerank" if m == "hybrid_rerank" else ("없음" if "bm25" in m else "임베딩")
         lines.append(f"| {m} | " + " | ".join(cells) + f" | {lat.get('p50_ms', '-')} | {lat.get('p95_ms', '-')} | {gpu} | $0 |")
     meta = next(iter(data.values()))
-    lines += ["", f"n queries: " + ", ".join(f"{b} {d['n_queries']}" for b, d in data.items()) +
-              f". Latency: LitSearch test, sequential single-client queries, measured {meta.get('date', '')}."
-              f" Reranker {meta.get('reranker')}, top-{meta.get('rerank_n')}. 95% CI: bootstrap over queries."]
+    lines += ["", f"질의 수: " + ", ".join(f"{b} {d['n_queries']}" for b, d in data.items()) +
+              f". 지연: LitSearch test, 클라이언트 1개 순차 질의, 측정 시각 {meta.get('date', '')}."
+              f" reranker {meta.get('reranker')}, 상위 {meta.get('rerank_n')}개. 95% CI: 질의 단위 bootstrap."]
     (T / "retrieval.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
@@ -61,8 +61,8 @@ if __name__ == "__main__":
 
 
 ALLOC = {"p0": 0.0, "p2": 8.0, "p3": 5.0, "p4": 11.0, "p5": 3.0}
-PHASE_NAME = {"p0": "P0 API probes", "p2": "P2 agent + judges", "p3": "P3 verifier", "p4": "P4 router grid",
-              "p5": "P5 interleaving A/B", "serve": "P5/P6 serving demo calls"}
+PHASE_NAME = {"p0": "P0 API 확인", "p2": "P2 agent와 judge", "p3": "P3 verifier", "p4": "P4 router grid",
+              "p5": "P5 interleaving A/B", "serve": "P5/P6 서빙 데모 호출"}
 
 
 def cost_table():
@@ -82,15 +82,15 @@ def cost_table():
         m = mdl[r["model"]]
         m[0] += r["cost_usd"]; m[1] += 1; m[2] += r["input_tokens"]; m[3] += r["output_tokens"]
     total = sum(v[0] for v in ph.values())
-    lines = ["| phase | API cost (USD) | allocation | paid calls | cache hits |", "|---|---:|---:|---:|---:|"]
+    lines = ["| 단계 | API 비용 (USD) | 배분 | 유료 호출 | 캐시 적중 |", "|---|---:|---:|---:|---:|"]
     for p in sorted(ph):
         lines.append(f"| {PHASE_NAME.get(p, p)} | {ph[p][0]:.2f} | {ALLOC.get(p, '-')} | {ph[p][1]} | {ph[p][2]} |")
-    lines.append(f"| **total** | **{total:.2f}** | 30 (budget) | {sum(v[1] for v in ph.values())} | {sum(v[2] for v in ph.values())} |")
-    lines += ["", "| model | API cost (USD) | paid calls | input tokens | output tokens |", "|---|---:|---:|---:|---:|"]
+    lines.append(f"| **합계** | **{total:.2f}** | 30 (예산) | {sum(v[1] for v in ph.values())} | {sum(v[2] for v in ph.values())} |")
+    lines += ["", "| 모델 | API 비용 (USD) | 유료 호출 | 입력 토큰 | 출력 토큰 |", "|---|---:|---:|---:|---:|"]
     for m, v in sorted(mdl.items(), key=lambda kv: -kv[1][0]):
         lines.append(f"| {m} | {v[0]:.3f} | {v[1]} | {v[2]:,} | {v[3]:,} |")
-    lines += ["", "Cost = logged tokens x Letsur list price (config/prices_letsur.json); local vLLM calls are $0. "
-              "Cache hits cost nothing and are counted separately."]
+    lines += ["", "비용 = 기록된 토큰 수 × Letsur 공시 가격(config/prices_letsur.json). 로컬 vLLM 호출은 $0. "
+              "캐시 적중은 비용이 없으며 따로 셈."]
     (T / "cost.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

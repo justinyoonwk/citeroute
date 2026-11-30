@@ -26,7 +26,7 @@ load_dotenv(ROOT / ".env")
 COST_LOG = ROOT / "logs" / "cost.jsonl"
 CACHE_DB = ROOT / "cache" / "llm.sqlite"
 BUDGET_USD = 30.0
-STOP_AT_USD = 27.0  # 90% of budget: stop and ask the user
+STOP_AT_USD = 27.0  # hard stop at 90% of the $30 budget
 LOCAL_URL = os.environ.get("LOCAL_LLM_URL", "http://127.0.0.1:8000/v1/chat/completions")
 LOCAL_PREFIX = "local/"  # model names like "local/qwen2.5-7b"
 OPENROUTER_PREFIX = "openrouter/"

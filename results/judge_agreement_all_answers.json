@@ -45,14 +45,9 @@
   "mean_b": 4.181
  },
  "n_answers": 216,
- "mean_by_config": {
-  "hybrid_linear__claude-haiku-5-5": {
-   "judge1": 4.648,
-   "judge2": 4.463
-  },
-  "hybrid_linear__local_qwen2.5-7b": {
-   "judge1": 3.25,
-   "judge2": 2.833
-  }
- }
+ "judges": {
+  "judge1": "gpt-5-mini",
+  "judge2": "deepseek-v4.1-flash-1017"
+ },
+ "note": "no human labels; judge-vs-judge agreement only"
 }

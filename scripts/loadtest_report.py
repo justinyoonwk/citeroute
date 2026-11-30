@@ -20,8 +20,8 @@ def fbench():
 
 
 def main():
-    lines = ["Engine level (vespa-fbench inside the Vespa container, BM25 on 1.04M arXiv docs, top 10, closed loop, 30 s per step):", "",
-             "| clients | QPS | p50 ms | p95 ms | p99 ms | failed |", "|---:|---:|---:|---:|---:|---:|"]
+    lines = ["엔진 수준 (Vespa 컨테이너 안의 vespa-fbench, arXiv 104만 문서 대상 BM25, 상위 10개, closed loop, 단계당 30초):", "",
+             "| 클라이언트 | QPS | p50 ms | p95 ms | p99 ms | 실패 |", "|---:|---:|---:|---:|---:|---:|"]
     fb = fbench()
     for r in fb:
         lines.append(f"| {r['clients']} | {r['qps']} | {r['p50_ms']} | {r['p95_ms']} | {r['p99_ms']} | {int(r['failed'] or 0)} |")
@@ -29,8 +29,8 @@ def main():
     for f in sorted(D.glob("*.json")):
         d = json.load(open(f))
         api[d["method"]] = d
-    lines += ["", "API level (FastAPI /search, one uvicorn worker, open-loop target QPS, 30 s per step; mean stage times from the server):", "",
-              "| method | target QPS | achieved QPS | p50 ms | p95 ms | p99 ms | errors | embed ms | vespa ms | rerank ms |",
+    lines += ["", "API 수준 (FastAPI /search, uvicorn worker 1개, open-loop 목표 QPS, 단계당 30초, 단계별 시간은 서버가 잰 평균):", "",
+              "| 방법 | 목표 QPS | 달성 QPS | p50 ms | p95 ms | p99 ms | 오류율 | 임베딩 ms | vespa ms | rerank ms |",
               "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for m, d in api.items():
         for s in d["steps"]:

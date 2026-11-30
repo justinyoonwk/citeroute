@@ -1,4 +1,4 @@
-| retrieval / llm | judge off -> on (p) | completeness off -> on | cit. precision off -> on (p) | cit. recall off -> on (p) | sentences off -> on | extra API $/q | regenerated | verifier LLM share |
+| 검색 / LLM | judge off -> on (p) | completeness off -> on | citation precision off -> on (p) | citation recall off -> on (p) | 문장 수 off -> on | 추가 API $/질의 | 재생성 비율 | verifier LLM 호출 비율 |
 |---|---|---|---|---|---|---:|---:|---:|
 | bm25__flash | 4.398 -> 4.269 (0.119) | 4.176 -> 3.926 | 0.827 -> 0.876 (0.0028) | 0.802 -> 0.92 (0.0002) | 6.324 -> 5.852 | 0.00148 | 0.593 | 0.314 |
 | bm25__haiku | 4.62 -> 4.435 (0.0476) | 4.491 -> 4.028 | 0.689 -> 0.892 (0.0002) | 0.599 -> 0.855 (0.0002) | 6.056 -> 4.843 | 0.00114 | 0.806 | 0.407 |

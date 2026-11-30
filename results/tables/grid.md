@@ -1,7 +1,7 @@
-Queries: 108 (all configs answered and judged). Judge: gpt-5-mini. Citation P/R: ALCE-style, cascade verifier.
-total $ = API list price + GPU seconds x $0.3/h (RTX 3090 rental proxy).
+질의 108개 (모든 조합이 답하고 채점된 질의). judge: gpt-5-mini. citation P/R: ALCE 방식, cascade verifier로 측정.
+총 $ = API 공시 가격 + GPU 초 × $0.3/h (RTX 3090 대여가 기준).
 
-| config | judge overall [95% CI] | pass@4 | cit. precision | cit. recall | API $/q | GPU s/q | total $/q | p50 latency s (n uncached) |
+| 조합 | judge overall [95% CI] | 통과율(>=4) | citation precision | citation recall | API $/질의 | GPU 초/질의 | 총 $/질의 | p50 지연 초 (캐시 없는 행 수) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | hybrid__local__off | 3.25 [3.028, 3.472] | 0.509 | 0.692 | 0.565 | 0.00000 | 1.81 | 0.00015 | None (0) |
 | bm25__local__off | 3.278 [3.037, 3.509] | 0.481 | 0.677 | 0.551 | 0.00000 | 1.97 | 0.00016 | None (0) |

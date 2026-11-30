@@ -1,14 +1,14 @@
-| phase | API cost (USD) | allocation | paid calls | cache hits |
+| 단계 | API 비용 (USD) | 배분 | 유료 호출 | 캐시 적중 |
 |---|---:|---:|---:|---:|
-| P0 API probes | 0.00 | 0.0 | 5 | 1 |
-| P2 agent + judges | 1.08 | 8.0 | 1642 | 5 |
+| P0 API 확인 | 0.00 | 0.0 | 5 | 1 |
+| P2 agent와 judge | 1.08 | 8.0 | 1642 | 5 |
 | P3 verifier | 0.16 | 5.0 | 894 | 301 |
 | P4 router grid | 9.04 | 11.0 | 12469 | 11658 |
 | P5 interleaving A/B | 0.09 | 3.0 | 946 | 0 |
-| P5/P6 serving demo calls | 0.00 | - | 10 | 45 |
-| **total** | **10.37** | 30 (budget) | 15966 | 12010 |
+| P5/P6 서빙 데모 호출 | 0.00 | - | 10 | 45 |
+| **합계** | **10.37** | 30 (예산) | 15966 | 12010 |
 
-| model | API cost (USD) | paid calls | input tokens | output tokens |
+| 모델 | API 비용 (USD) | 유료 호출 | 입력 토큰 | 출력 토큰 |
 |---|---:|---:|---:|---:|
 | gpt-5-mini | 3.917 | 2596 | 7,396,683 | 1,034,114 |
 | claude-sonnet-5-5 | 3.609 | 471 | 1,242,703 | 112,349 |
@@ -18,4 +18,4 @@
 | deepseek-v4.1-flash-1017 | 0.389 | 336 | 892,042 | 471,115 |
 | local/qwen2.5-7b | 0.000 | 1391 | 2,057,184 | 125,142 |
 
-Cost = logged tokens x Letsur list price (config/prices_letsur.json); local vLLM calls are $0. Cache hits cost nothing and are counted separately.
+비용 = 기록된 토큰 수 × Letsur 공시 가격(config/prices_letsur.json). 로컬 vLLM 호출은 $0. 캐시 적중은 비용이 없으며 따로 셈.
